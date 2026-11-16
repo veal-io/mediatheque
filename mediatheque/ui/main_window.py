@@ -226,26 +226,6 @@ class MainWindow(QMainWindow):
         self._tour.ended.connect(lambda: setattr(self, "_tour", None))
         self._tour.start()
 
-    def offer_tutorial(self) -> None:
-        """On the first launch, offer the tour once ("Not now" asks again next time)."""
-        from ..script.project import list_projects
-        st = self.settings.data.setdefault("tutorial", {})
-        if st.get("offer") in ("never", "taken") or not (edition.EDITOR or not list_projects()):
-            return
-        box = QMessageBox(QMessageBox.Question, "Welcome to Mediatheque",
-                          "New to Mediatheque? Take the 5-minute Script tour.\n\n"
-                          "It uses a practice script, so nothing of yours is touched. "
-                          "Help > Script Tutorial… runs it any time.", parent=self)
-        start = box.addButton("Start", QMessageBox.AcceptRole)
-        box.addButton("Not now", QMessageBox.RejectRole)
-        never = box.addButton("Don't ask again", QMessageBox.DestructiveRole)
-        box.setDefaultButton(start)
-        box.exec()
-        st["offer"] = "taken" if box.clickedButton() is start else "never" if box.clickedButton() is never else "later"
-        self.settings.save()
-        if box.clickedButton() is start:
-            self.start_tutorial()
-
     def _help_menu_opening(self) -> None:
         from .tutorial import practice_exists
         self.delete_practice_action.setEnabled(practice_exists() and getattr(self, "_tour", None) is None)
@@ -261,9 +241,8 @@ class MainWindow(QMainWindow):
         return bool(self.downloader.active_count() + self.screenshots.active_count() + self.script.active_count())
 
     def startup_checks(self) -> None:
-        """After the window is up: the first-launch tour offer, then (an editor's copy, once a day) updates."""
+        """After the window is up: an editor's copy checks for updates (once a day)."""
         from ..updates import can_update, due_for_check
-        self.offer_tutorial()
         if can_update() and due_for_check(self.settings):
             QTimer.singleShot(3000, lambda: self.check_for_updates(quiet=True))
 

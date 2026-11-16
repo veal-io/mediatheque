@@ -40,7 +40,7 @@ If it ever won't open, double-click **Mediatheque.command** instead: the Termina
 
 ## 6. Learning it
 
-**Help > Script Tutorial…** is a five-minute guided tour of the Script tool, using a practice script, so none of your work is touched. Mediatheque offers it the first time it opens. **README.md** in the Mediatheque folder describes every feature in detail.
+**Help > Script Tutorial…** is a five-minute guided tour of the Script tool, using a practice script, so none of your work is touched. Start it from the Help menu whenever you like. **README.md** in the Mediatheque folder describes every feature in detail.
 
 ## 7. Updates
 

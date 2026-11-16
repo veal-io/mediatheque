@@ -151,7 +151,7 @@ Click **Script** at the top of the sidebar (or press Ctrl+1, or **File > Open Sc
 
 ## Script Tutorial
 
-**Help > Script Tutorial…** is a guided tour of the Script tool for someone new to Mediatheque, about five minutes. On the first launch (of an editor's copy, or any copy with no projects yet), Mediatheque offers it once: **Start**, **Not now** (asks again next launch) or **Don't ask again**.
+**Help > Script Tutorial…** is a guided tour of the Script tool for someone new to Mediatheque, about five minutes. It only runs when you choose it from the Help menu.
 
 - **Practice material:** it copies a sample script (`mediatheque/assets/tutorial/Sample Script.docx`) into `~/Mediatheque Tutorial/Project Files/` and imports it as a normal project, so real work is never touched. The sample has `[source]` and `[video]` links to Wikipedia, the first YouTube video and the first post on X, and research notes after "(sign off)" for the import step to leave out.
 - **The coach panel** sits beside the part of the window it's talking about, which gets a red and yellow outline. Hands-on steps ("click Note… and type a note") move on by themselves once it's done, and **Next** always skips. Drag the panel by its title bar if it's in the way.
