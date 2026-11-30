@@ -37,3 +37,6 @@ _macdev/
 
 # Made by the Claude desktop app, not part of Mediatheque
 Claude outputs/
+
+# The owner's own full README (the published README.md is the editors' version)
+OWNER_README.md

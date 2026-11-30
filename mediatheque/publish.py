@@ -26,7 +26,7 @@ from .updates import ROOT, parse_version, repo_from_git
 
 DIST = ROOT / "dist-editor"
 TOOL_DIRS = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"]  # an app started from Finder has a short PATH
-PRIVATE = ("LESSONS.md", "MAC.md", "EDITOR_EDITION.md", "edition.json", "settings.json", "suggest_profile.json")
+PRIVATE = ("LESSONS.md", "MAC.md", "EDITOR_EDITION.md", "OWNER_README.md", "edition.json", "settings.json", "suggest_profile.json")
 
 
 class PublishError(Exception):
@@ -54,6 +54,7 @@ class Publisher:
         self.env["GIT_EDITOR"] = "true"  # never wait for an editor (rebase, commit)
         self.env["GH_PROMPT_DISABLED"] = "1"
         self.login = self.noreply = ""
+        self.allowed: set[str] = set()  # the addresses changes may carry: yours (no-reply) and GitHub's own
 
     def run(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
         r = subprocess.run(list(args), cwd=self.root, env=self.env, capture_output=True, text=True, timeout=600)
@@ -90,6 +91,8 @@ class Publisher:
             raise PublishError("Couldn't read your GitHub account from the gh tool. Run 'gh auth login' again.")
         self.login, uid = out
         self.noreply = f"{uid}+{self.login}@users.noreply.github.com"
+        # An edit made on GitHub's website is yours (your no-reply address) but committed by GitHub itself.
+        self.allowed = {self.noreply, "noreply@github.com"}
         self.run(self.git, "config", "user.email", self.noreply)
         if not self.run(self.git, "config", "user.name", check=False).stdout.strip():
             self.run(self.git, "config", "user.name", self.login)
@@ -135,9 +138,19 @@ class Publisher:
         pushed = bool(self.run(self.git, "ls-remote", "--heads", "origin", "main").stdout.strip())
         if pushed:
             self.run(self.git, "fetch", "-q", "origin", "main")
+            # Changes made on GitHub's website (a README edit, say) come in first, under this folder's own.
+            if self.run(self.git, "rev-list", "--count", "HEAD..origin/main").stdout.strip() not in ("", "0"):
+                self.say("Bringing in changes made on GitHub…")
+                try:
+                    self.run(self.git, "rebase", "-q", "origin/main")
+                except PublishError:
+                    self.run(self.git, "rebase", "--abort", check=False)
+                    raise PublishError("A change made on GitHub's website touches the same lines as a change in "
+                                       "this folder, so they can't be combined automatically. Nothing was "
+                                       "published. Ask Claude (or anyone used to git) to combine them.")
         new_range = ["origin/main..HEAD"] if pushed else []
         emails = set(self.run(self.git, "log", "--format=%ae%n%ce", *new_range).stdout.split())
-        if emails - {self.noreply}:
+        if emails - self.allowed:
             self.say("Re-signing unpublished changes with GitHub's private address…")
             base = ["origin/main"] if pushed else ["--root"]
             try:
@@ -147,9 +160,9 @@ class Publisher:
                 self.run(self.git, "rebase", "--abort", check=False)  # leave the history as it was
                 raise
         everyone = set(self.run(self.git, "log", "--format=%ae%n%ce").stdout.split())  # the check before every push
-        if everyone - {self.noreply}:
+        if everyone - self.allowed:
             raise PublishError("Some changes already on GitHub are signed with another address: "
-                               + ", ".join(sorted(everyone - {self.noreply})) + ". Nothing new was pushed.")
+                               + ", ".join(sorted(everyone - self.allowed)) + ". Nothing new was pushed.")
         self.say("Pushing the code to GitHub…")
         self.run(self.git, "push", "-q", "-u", "origin", "HEAD:main")
 

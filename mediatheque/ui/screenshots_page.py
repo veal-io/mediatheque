@@ -101,7 +101,7 @@ class ScreenshotsPage(QWidget):
 
         # -- Capture form ---------------------------------------------------------
         self.link = QLineEdit()
-        self.link.setPlaceholderText("Paste an article link (or several) for a late addition")
+        self.link.setPlaceholderText("Paste an article link (or several)")
         self.link.returnPressed.connect(self.submit_links)
         add_btn = QPushButton("&Capture")
         add_btn.setObjectName("primary")  # drawn as the default button
