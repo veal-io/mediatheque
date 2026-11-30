@@ -167,6 +167,7 @@ class Publisher:
         self.say(f"Publishing version {version} on GitHub…")
         r = self.run(self.gh, "release", "create", f"v{version}", *map(str, files), "--repo", repo,
                      "--title", f"Mediatheque {version}", "--notes", notes.strip() or f"Mediatheque {version}.")
+        self.run(self.git, "fetch", "-q", "--tags", "origin", check=False)  # so the next suggestion is the next number
         return (r.stdout.strip().splitlines() or [f"https://github.com/{repo}/releases"])[-1]
 
     def publish(self, version: str, notes: str, current: str, repo_name: str = "mediatheque",

@@ -39,7 +39,12 @@ class PublishDialog(QDialog):
         intro = QLabel("Sends this version of Mediatheque to every editor's copy: it's published on GitHub, and their "
                        "Mediatheque offers it the next time it opens (or right away with Help > Check for Updates).")
         intro.setWordWrap(True)
-        self.version = QLineEdit(next_version(__version__))
+        # This version, if it hasn't gone out yet (a fresh start); otherwise the next one.
+        import subprocess
+        from ..updates import ROOT
+        tagged = subprocess.run(["git", "-C", str(ROOT), "tag", "-l", f"v{__version__}"], capture_output=True,
+                                text=True).stdout.strip()
+        self.version = QLineEdit(next_version(__version__) if tagged else __version__)
         self.notes = QPlainTextEdit()
         self.notes.setPlaceholderText("What's new, in a few plain lines. Editors see this before they update.\n"
                                       "- The Script tour explains Re-Take\n- Fixed: TikTok downloads stopping halfway")
