@@ -34,3 +34,6 @@ update-backup/
 update-staging/
 .diag/
 _macdev/
+
+# Made by the Claude desktop app, not part of Mediatheque
+Claude outputs/

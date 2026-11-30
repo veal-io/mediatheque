@@ -7,10 +7,29 @@ cd "$(dirname "$0")" || exit 1
 # whole Mediatheque folder, so Mediatheque.app (and later updates) open without the warning.
 xattr -dr com.apple.quarantine . 2>/dev/null
 
+# Python 3.10 or newer. python.org's comes first: an app opened from Finder only sees the Mac's own
+# python3, Apple's 3.9 from its developer tools, which is too old.
+ok_python() { [ -x "$1" ] && "$1" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; }
+pick_python() {
+    for v in 20 19 18 17 16 15 14 13 12 11 10; do
+        ok_python "/Library/Frameworks/Python.framework/Versions/3.$v/bin/python3" \
+            && { echo "/Library/Frameworks/Python.framework/Versions/3.$v/bin/python3"; return 0; }
+    done
+    for py in /opt/homebrew/bin/python3 /usr/local/bin/python3 "$(command -v python3)"; do
+        ok_python "$py" && { echo "$py"; return 0; }
+    done
+    return 1
+}
+
+# Set up with a Python that was too old (or has since been removed): start again.
+if [ -e ".venv" ] && ! ok_python ".venv/bin/python"; then
+    echo "The Python environment is too old or broken: setting it up again."
+    rm -rf .venv
+fi
+
 if [ ! -x ".venv/bin/python" ]; then
     echo "Setting up Mediatheque for the first time. This takes a few minutes..."
-    PY="$(command -v python3)"
-    if [ -z "$PY" ]; then
+    if ! PY="$(pick_python)"; then
         echo "Python 3.10 or newer is needed: https://www.python.org/downloads/macos/"
         read -n 1 -s -r -p "Press any key to close."
         exit 1
@@ -18,6 +37,7 @@ if [ ! -x ".venv/bin/python" ]; then
     "$PY" -m venv .venv || { read -n 1 -s -r -p "Couldn't set up Python. Press any key to close."; exit 1; }
     .venv/bin/python -m pip install --upgrade pip
     .venv/bin/python -m pip install -r requirements.txt || { read -n 1 -s -r -p "Press any key to close."; exit 1; }
+    .venv/bin/python -m mediatheque.reqcheck --mark
 fi
 
 # Packages added since the last launch (by an update, say) are installed now; otherwise this is quick.

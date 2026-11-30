@@ -17,17 +17,36 @@ The details are in Application Support > Mediatheque > logs > launch.log. Mediat
     exit 1
 }
 note() { osascript -e "display notification \"$1\" with title \"Mediatheque\"" >/dev/null; }
+# Python 3.10 or newer. python.org's comes first: an app opened from Finder only sees the Mac's own
+# python3, Apple's 3.9 from its developer tools, which is too old.
+ok_python() { [ -x "$1" ] && "$1" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; }
+pick_python() {
+    for v in 20 19 18 17 16 15 14 13 12 11 10; do
+        ok_python "/Library/Frameworks/Python.framework/Versions/3.$v/bin/python3" \
+            && { echo "/Library/Frameworks/Python.framework/Versions/3.$v/bin/python3"; return 0; }
+    done
+    for py in /opt/homebrew/bin/python3 /usr/local/bin/python3 "$(command -v python3)"; do
+        ok_python "$py" && { echo "$py"; return 0; }
+    done
+    return 1
+}
 
 cd "$ROOT" || fail "The Mediatheque folder wasn't found next to the app or in your home folder."
 xattr -dr com.apple.quarantine "$ROOT" 2>/dev/null  # opened once already: no more warnings for its files
 
+# Set up with a Python that was too old (or has since been removed): start again.
+if [ -e ".venv" ] && ! ok_python ".venv/bin/python"; then
+    echo "The Python environment is too old or broken: setting it up again."
+    rm -rf .venv
+fi
 if [ ! -x ".venv/bin/python" ]; then
+    PY="$(pick_python)" || fail "Python 3.10 or newer is needed. Install it from https://www.python.org/downloads/macos/ and open Mediatheque again."
     note "Setting up for the first time. This takes a few minutes."
-    PY="$(command -v python3)"
-    [ -n "$PY" ] || fail "Python 3.10 or newer is needed: https://www.python.org/downloads/macos/"
+    echo "Setting up with $PY"
     "$PY" -m venv .venv || fail "Couldn't set up Python."
     .venv/bin/python -m pip install --upgrade pip
     .venv/bin/python -m pip install -r requirements.txt || fail "Couldn't install Mediatheque's packages."
+    .venv/bin/python -m mediatheque.reqcheck --mark
 fi
 # Packages added by an update are installed now; otherwise this is quick.
 if ! .venv/bin/python -m mediatheque.reqcheck; then
@@ -38,8 +57,11 @@ if ! .venv/bin/python -c "import sys; from mediatheque.screenshots.naming import
     note "Downloading Mediatheque's own browser (once, a few minutes)."
     .venv/bin/python -m playwright install chromium || echo "Couldn't download the browser; using Google Chrome."
 fi
-# Python was updated: refresh the app's copy of it.
-.venv/bin/python -m mediatheque.macapp --check || .venv/bin/python -m mediatheque.macapp \
-    || fail "Couldn't update Mediatheque.app for the new Python."
+# New, or Python was updated: refresh the app's copy of it. If that can't be done, Mediatheque still
+# starts, just named "Python" in the Dock.
+if ! .venv/bin/python -m mediatheque.macapp --check && ! .venv/bin/python -m mediatheque.macapp; then
+    echo "Couldn't refresh the app's copy of Python; starting Mediatheque with the plain one."
+    exec .venv/bin/python -m mediatheque
+fi
 
 exec "$APP/Contents/MacOS/Mediatheque-python" -m mediatheque
