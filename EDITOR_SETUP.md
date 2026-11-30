@@ -17,7 +17,7 @@ Keep it there, not on the Desktop or in Documents: if those are synced with iClo
 
 ## 3. The first launch
 
-1. Open the **Mediatheque** folder and double-click **Mediatheque.command**. A Terminal window opens and sets everything up. **This takes a few minutes the first time**, including a one-time download of Mediatheque's own browser (about 250 MB). Mediatheque opens when it's done.
+1. Open the **Mediatheque** folder and double-click **Mediatheque.command**. A Terminal window opens and sets everything up. **This takes a few minutes the first time**, including a one-time download of Mediatheque's own browser (about 250 MB). Mediatheque opens when it's done, and the Terminal window closes by itself.
 2. If your Mac says it **"can't be opened"** or that Apple "could not verify" it: that's because it didn't come from the App Store.
    - **macOS 15 (Sequoia) or newer:** click **Done**, then open **System Settings > Privacy & Security**, scroll down to the message about Mediatheque.command and click **Open Anyway**. Enter your password, then click **Open**.
    - **macOS 14 or older:** Control-click (or right-click) **Mediatheque.command**, choose **Open**, then **Open** again.
@@ -28,7 +28,7 @@ Keep it there, not on the Desktop or in Documents: if those are synced with iClo
 
 Double-click **Mediatheque** (the app with Mediatheque's icon, in the Mediatheque folder). It opens like any other app, with no Terminal window. Drag it to the Dock to keep it handy. Keep the app inside the Mediatheque folder: it starts the program that's in there, so moving it to Applications won't work.
 
-If it ever won't open, double-click **Mediatheque.command** instead: the Terminal window shows what's going wrong.
+You can also start it with **Mediatheque.command**: it checks everything is set up, opens Mediatheque and closes its Terminal window by itself. If something goes wrong while it's setting up, the window stays open and says what.
 
 ## 5. One-time settings inside Mediatheque
 

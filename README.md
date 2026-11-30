@@ -19,7 +19,7 @@ To create (or re-create) the Start menu and desktop shortcuts, for example after
 Tested on a MacBook Pro (Apple silicon, macOS 15) with Python 3.15 and Google Chrome.
 
 **Starting it:** double-click **Mediatheque** (the app with Mediatheque's icon in the Mediatheque folder). You can drag it to the Dock. It opens like any other app, with no Terminal window. Keep it inside the Mediatheque folder: it's a launcher for the code there, not a copy, so moving it to Applications won't work (put it in the Dock instead).
-- `Mediatheque.command` still works and makes the app if it's missing. Use it to see what's happening as Mediatheque starts, if it ever won't open. The very first setup on a new Mac is also easiest with it.
+- `Mediatheque.command` still works and makes the app if it's missing. It shows the setup as it happens (the very first setup on a new Mac is easiest with it), then opens Mediatheque through the app and closes its Terminal window. If setup fails, the window stays open with the error.
 - What used to show in Terminal goes to `~/Library/Application Support/Mediatheque/logs/launch.log`. If Mediatheque can't start, an alert says so.
 - After a Python update, the app updates itself the next time it opens.
 

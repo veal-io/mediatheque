@@ -131,7 +131,7 @@ def mac_app_shell(version: str | None = None) -> list[tuple[str, bytes, bool]]:
     this computer. On the editor's Mac, the first launch adds the rest (see macapp.py)."""
     import plistlib
     from . import macapp
-    files = [("Mediatheque.app/Contents/Info.plist", plistlib.dumps(macapp.info_plist(version)), False),
+    files = [("Mediatheque.app/Contents/Info.plist", plistlib.dumps(macapp.info_plist(version, editor=True)), False),
              ("Mediatheque.app/Contents/MacOS/Mediatheque", macapp.LAUNCHER.encode(), True)]
     icon = ROOT / "mediatheque" / "assets" / "modern" / "Mediatheque.icns"  # the editors' copy looks modern
     if icon.exists():

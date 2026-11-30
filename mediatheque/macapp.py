@@ -26,6 +26,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "Mediatheque.app"
 BUNDLE_ID = "com.mediatheque.app"
+EDITOR_BUNDLE_ID = "com.mediatheque.editor"  # an editor's copy is its own app to macOS, so both can be on one Mac
+
+
+def bundle_id(editor: bool | None = None) -> str:
+    from . import edition
+    return EDITOR_BUNDLE_ID if (edition.EDITOR if editor is None else editor) else BUNDLE_ID
 PYTHON_NAME = "Mediatheque-python"
 
 LAUNCHER = r'''#!/bin/bash
@@ -109,12 +115,12 @@ def _venv() -> tuple[Path, Path, str]:
     return cfg, src, lib
 
 
-def info_plist(version: str | None = None) -> dict:
+def info_plist(version: str | None = None, editor: bool | None = None) -> dict:
     from . import __version__
     version = version or __version__
     return {
         "CFBundleName": "Mediatheque", "CFBundleDisplayName": "Mediatheque",
-        "CFBundleIdentifier": BUNDLE_ID, "CFBundleExecutable": "Mediatheque",
+        "CFBundleIdentifier": bundle_id(editor), "CFBundleExecutable": "Mediatheque",
         "CFBundleIconFile": "Mediatheque", "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": version, "CFBundleVersion": version,
         "LSMinimumSystemVersion": "11.0", "NSHighResolutionCapable": True,
@@ -181,7 +187,7 @@ def build() -> Path:
         tmp = macos / (PYTHON_NAME + ".new")
         shutil.copyfile(src, tmp)
         tmp.chmod(0o755)
-        subprocess.run(["codesign", "--force", "--sign", "-", "--identifier", BUNDLE_ID, str(tmp)],
+        subprocess.run(["codesign", "--force", "--sign", "-", "--identifier", bundle_id(), str(tmp)],
                        check=True, capture_output=True)
         os.replace(tmp, py)
     # It runs as a virtual environment rooted at Contents/, whose packages are the .venv's.

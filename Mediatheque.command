@@ -1,6 +1,6 @@
 #!/bin/bash
 # Launches Mediatheque on a Mac (double-click in Finder). On first run, sets up its private
-# Python environment. Keep this window open while Mediatheque runs; closing it quits the app.
+# Python environment. Then it starts Mediatheque on its own and closes this Terminal window.
 cd "$(dirname "$0")" || exit 1
 
 # A downloaded copy is quarantined by macOS. Once you've chosen to open this file, clear that for the
@@ -54,4 +54,16 @@ fi
 # after a Python update) here; after that, open Mediatheque with it.
 .venv/bin/python -m mediatheque.macapp --check 2>/dev/null || .venv/bin/python -m mediatheque.macapp
 
-exec .venv/bin/python -m mediatheque
+# Start Mediatheque on its own, then close this Terminal window: it isn't needed while Mediatheque runs.
+if [ -x "Mediatheque.app/Contents/MacOS/Mediatheque-python" ]; then
+    echo "Starting Mediatheque..."
+    open "Mediatheque.app"   # under its own name and icon
+else
+    echo "Starting Mediatheque (it shows as Python in the Dock)..."
+    nohup .venv/bin/python -m mediatheque >/dev/null 2>&1 &
+fi
+# Closed a moment after this script has finished, so Terminal doesn't ask about a running process.
+TTY="$(tty)"
+nohup bash -c "sleep 1; osascript -e 'tell application \"Terminal\" to close (every window whose tty of tab 1 is \"$TTY\")'" </dev/null >/dev/null 2>&1 &
+disown
+exit 0
