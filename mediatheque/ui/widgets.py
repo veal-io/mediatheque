@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..osutil import FILE_MANAGER
+from .theme import LOOK
 from ..config import Settings, default_download_dir
 
 
@@ -185,6 +186,11 @@ class JobRow(QFrame):
         self.bar.setRange(0, 1000)
         self.bar.setValue(0)
         self.bar.setFixedHeight(18)
+        if LOOK == "modern":  # the bar shows only while downloading; the row keeps its height
+            policy = self.bar.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            self.bar.setSizePolicy(policy)
+            self.bar.hide()
         # Busy bars are a sweep of blocks drawn by the style; this keeps them moving.
         self._busy = QTimer(self, interval=40, timeout=self.bar.update)
         self.button = QPushButton("Cancel")
@@ -241,6 +247,8 @@ class JobRow(QFrame):
         if self.finished:
             return
         self.state = "running"
+        if LOOK == "modern":
+            self.bar.show()
         if pct < 0:
             self.bar.setRange(0, 0)  # animated "busy" bar
             self._busy.start()
@@ -255,6 +263,8 @@ class JobRow(QFrame):
         self.state = outcome
         self.files = files
         self._busy.stop()
+        if LOOK == "modern":
+            self.bar.hide()  # the status says how it went
         self.bar.setRange(0, 1000)
         self.button.setEnabled(True)
         if outcome == "done":

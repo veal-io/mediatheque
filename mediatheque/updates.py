@@ -308,6 +308,10 @@ def install(zip_path: Path) -> str:
         shutil.rmtree(BACKUP, ignore_errors=True)
         raise
     clean_up()
+    try:
+        os.utime(ROOT / "Mediatheque.app")  # Finder and the Dock notice a new icon
+    except OSError:
+        pass
     log.info("Updated Mediatheque %s -> %s", previous, version)
     return version
 

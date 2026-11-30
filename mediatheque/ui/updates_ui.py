@@ -67,6 +67,7 @@ class UpdateDialog(QDialog):
         self.status.setObjectName("muted")
         self.status.setWordWrap(True)
         self.now = QPushButton("&Update Now")
+        self.now.setObjectName("primary")
         self.now.setDefault(True)
         self.now.clicked.connect(self._update)
         self.later = QPushButton("&Later")

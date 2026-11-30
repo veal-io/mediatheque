@@ -5,7 +5,7 @@ from PySide6.QtCore import QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter
 from PySide6.QtWidgets import QAbstractButton, QButtonGroup, QFrame, QVBoxLayout
 
-from .theme import BLACK, LIGHT, SHADOW, SUNKEN, WHITE, bevel, device_space
+from .theme_retro import BLACK, LIGHT, SHADOW, SUNKEN, WHITE, bevel, device_space
 
 ICON = 32
 BUTTON = QSize(96, 78)

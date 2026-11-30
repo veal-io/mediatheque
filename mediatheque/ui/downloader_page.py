@@ -195,6 +195,7 @@ class DownloaderPage(QWidget):
         for p in PLATFORMS:
             log_menu.addAction(f"{p.name} Log", lambda k=p.key: self.open_log(k))
         log_btn.setMenu(log_menu)
+        log_btn.setProperty("menuButton", True)  # room for the modern look's dropdown chevron
         buttons = QHBoxLayout()
         buttons.addStretch(1)
         for b in (names_btn, clear_btn, log_btn):

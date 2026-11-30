@@ -15,12 +15,18 @@ from PySide6.QtWidgets import (
 from .. import edition
 from ..config import Settings, log_dir
 from ..engine import YTDLP_VERSION
-from .chrome import TitleBar
 from .credits_page import CreditsPage
 from .screenshots_page import ScreenshotsPage
 from .downloader_page import DownloaderPage
-from .sidebar import Sidebar
-from .theme import WINDOW, bevel, device_space, make_icon, tool_icon
+from .theme import LOOK, make_icon, tool_icon
+
+MODERN = LOOK == "modern"  # the macOS-style look (the editors' copy): the Mac's own window and menu bar
+if MODERN:
+    from .theme_modern import Sidebar
+else:  # the retro look draws its own Windows 98 window frame and title bar
+    from .chrome import TitleBar
+    from .sidebar import Sidebar
+    from .theme_retro import WINDOW, bevel, device_space
 from ..osutil import open_path
 from .widgets import FolderStore, show_in_explorer
 
@@ -73,28 +79,36 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: Settings):
         super().__init__()
         self.settings = settings
-        # We draw our own Windows 98 frame and title bar.
-        self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         self.setWindowTitle("Mediatheque")
         self.setWindowIcon(make_icon())
-        self.setMouseTracking(True)
         self.resize(1180, 820)
         self.setMinimumSize(760, 560)
         self._styled_native = False
+        top = None
 
         # -- title bar + menus -------------------------------------------------------
-        self.title_bar = TitleBar(self)
-        self.menu = QMenuBar()
-        top = QWidget()
-        col = QVBoxLayout(top)
-        col.setContentsMargins(0, 0, 0, 0)
-        col.setSpacing(1)
-        col.addWidget(self.title_bar)
-        col.addWidget(self.menu)
-        # Keep the menus in the window on a Mac too, under the title bar. Set once it has a parent:
-        # Qt hid it when it was made as a Mac menu bar and only shows it again if it has one.
-        self.menu.setNativeMenuBar(False)
-        self.setMenuWidget(top)
+        if MODERN:
+            # The system's own window, and on a Mac the menus go in the menu bar at the top of the screen.
+            self.title_bar = None
+            self.menu = QMenuBar()
+            self.setMenuBar(self.menu)
+            self.menu.setNativeMenuBar(sys.platform == "darwin")
+        else:
+            # We draw our own Windows 98 frame and title bar.
+            self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
+            self.setMouseTracking(True)
+            self.title_bar = TitleBar(self)
+            self.menu = QMenuBar()
+            top = QWidget()
+            col = QVBoxLayout(top)
+            col.setContentsMargins(0, 0, 0, 0)
+            col.setSpacing(1)
+            col.addWidget(self.title_bar)
+            col.addWidget(self.menu)
+            # Keep the menus in the window on a Mac too, under the title bar. Set once it has a parent:
+            # Qt hid it when it was made as a Mac menu bar and only shows it again if it has one.
+            self.menu.setNativeMenuBar(False)
+            self.setMenuWidget(top)
 
         # -- the Downloader: one page for every platform ------------------------------
         self.folders = FolderStore(settings)
@@ -120,15 +134,30 @@ class MainWindow(QMainWindow):
             self.stack.addWidget(self.pages[key])
         self.sidebar = Sidebar()
         for key, label in TOOLS:
-            self.sidebar.add_tool(tool_icon(key), label)
+            if MODERN:
+                self.sidebar.add_tool(tool_icon(key), label, key)
+            else:
+                self.sidebar.add_tool(tool_icon(key), label)
         self.sidebar.current_changed.connect(self.show_tool)
 
         central = QWidget()
         box = QHBoxLayout(central)
-        box.setContentsMargins(8, 8, 8, 6)
-        box.setSpacing(8)
-        box.addWidget(self.sidebar)
-        box.addWidget(self.stack, 1)
+        if MODERN:  # sidebar to the window's edges, the tool in a roomy light-gray content area
+            box.setContentsMargins(0, 0, 0, 0)
+            box.setSpacing(0)
+            content = QWidget()
+            content.setObjectName("content")
+            content.setAttribute(Qt.WA_StyledBackground)
+            inner = QVBoxLayout(content)
+            inner.setContentsMargins(20, 14, 20, 12)
+            inner.addWidget(self.stack)
+            box.addWidget(self.sidebar)
+            box.addWidget(content, 1)
+        else:
+            box.setContentsMargins(8, 8, 8, 6)
+            box.setSpacing(8)
+            box.addWidget(self.sidebar)
+            box.addWidget(self.stack, 1)
         self.setCentralWidget(central)
 
         self._build_menus()
@@ -139,14 +168,15 @@ class MainWindow(QMainWindow):
         self.engine_label = _status_panel(f"yt-dlp {YTDLP_VERSION}")
         sb.addPermanentWidget(self.status_msg, 1)
         sb.addPermanentWidget(self.engine_label)
-        sb.setSizeGripEnabled(True)
+        sb.setSizeGripEnabled(not MODERN)
         self._status_timer = QTimer(self, singleShot=True, timeout=lambda: self.status_msg.setText(READY))
 
         # The resize cursor is set on the window itself while over the border. Children
         # inherit a parent's cursor, so give everything inside the border its own arrow;
         # otherwise the resize cursor sticks once the mouse moves inward.
         for inner in (top, central, sb):
-            inner.setCursor(Qt.ArrowCursor)
+            if inner is not None and not MODERN:
+                inner.setCursor(Qt.ArrowCursor)
 
         self._updater = _Updater(self)
         self._updater.done.connect(self._update_done)
@@ -334,8 +364,11 @@ class MainWindow(QMainWindow):
     def show_tool(self, index: int) -> None:
         self.stack.setCurrentIndex(index)
         self.sidebar.set_current(index)
-        self.setWindowTitle(f"Mediatheque - {TOOL_TITLES[TOOLS[index][0]]}")
-        self.title_bar.update()
+        if MODERN:  # Mac windows are titled by what they show
+            self.setWindowTitle(TOOLS[index][1])
+        else:
+            self.setWindowTitle(f"Mediatheque - {TOOL_TITLES[TOOLS[index][0]]}")
+            self.title_bar.update()
         key = TOOLS[index][0]
         if key == "downloader":
             self.downloader.link.setFocus()
@@ -358,6 +391,8 @@ class MainWindow(QMainWindow):
     # -- frameless window plumbing ------------------------------------------------
 
     def _apply_frame(self) -> None:
+        if MODERN:
+            return  # the system's own window frame
         m = 0 if self.isMaximized() or self.isFullScreen() else BORDER
         self.setContentsMargins(m, m, m, m)
         self.statusBar().setSizeGripEnabled(m > 0)
@@ -365,7 +400,7 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, e) -> None:  # noqa: N802
         super().showEvent(e)
-        if sys.platform == "win32" and not self._styled_native:
+        if sys.platform == "win32" and not self._styled_native and not MODERN:
             self._styled_native = True
             # Frameless windows lose the minimize box, so clicking the taskbar button
             # wouldn't minimize. Give the native window those styles back (no caption).
@@ -382,18 +417,18 @@ class MainWindow(QMainWindow):
         super().changeEvent(e)
         if e.type() == QEvent.WindowStateChange:
             self._apply_frame()
-        elif e.type() == QEvent.ActivationChange:
+        elif e.type() == QEvent.ActivationChange and self.title_bar is not None:
             self.title_bar.update()
 
     def paintEvent(self, e) -> None:  # noqa: N802
         super().paintEvent(e)
-        if self.contentsMargins().left():
+        if not MODERN and self.contentsMargins().left():
             p = QPainter(self)
             with device_space(p) as px:
                 bevel(p, px.rect(self.rect()), WINDOW, px.t)
 
     def _edges_at(self, pos) -> Qt.Edges:
-        if self.isMaximized():
+        if MODERN or self.isMaximized():
             return Qt.Edges()
         grip = BORDER + 2
         edges = Qt.Edges()

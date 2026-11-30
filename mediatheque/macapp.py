@@ -115,6 +115,10 @@ def needs_refresh() -> bool:
 
 def _icon(resources: Path) -> None:
     """Mediatheque's window icon as the app's icon (Mediatheque.icns)."""
+    from . import edition
+    if edition.LOOK == "modern":  # the modern look's icon comes ready-made
+        shutil.copyfile(ROOT / "mediatheque" / "assets" / "modern" / "Mediatheque.icns", resources / "Mediatheque.icns")
+        return
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtCore import QSize, Qt
     from PySide6.QtGui import QGuiApplication

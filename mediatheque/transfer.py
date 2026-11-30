@@ -71,7 +71,7 @@ NEVER = (".csv", ".pyc", ".DS_Store")
 # (and Suggest and the Script Tutorial, which belong to it) or only by the owner (publishing updates),
 # so they aren't in the package at all. Nothing that is in it imports them while edition.json says
 # "script": false (the tests check by running the unpacked copy).
-EDITION = {"script": False, "suggest": False}
+EDITION = {"script": False, "suggest": False, "look": "modern"}
 LEFT_OUT = [
     "mediatheque/script/",                 # Script projects, .docx reading, previews, Suggest
     "mediatheque/ui/script_page.py",
@@ -85,6 +85,10 @@ LEFT_OUT = [
     "mediatheque/ui/publish_ui.py",
     "mediatheque/transfer.py",             # this file: Pack for Another Computer / Editor (the owner's copy only)
     "mediatheque/ui/owner_tools.py",       # their Tools menu items
+    "mediatheque/ui/theme_retro.py",       # the retro Windows 98 look (the editors' copy is modern)
+    "mediatheque/ui/chrome.py",            #   its hand-drawn title bar
+    "mediatheque/ui/sidebar.py",           #   its sidebar
+    "mediatheque/assets/mediatheque.ico",  #   its pixel-art Windows icon (shortcuts.py draws the modern one)
 ]
 LEFT_OUT_PACKAGES = {"anthropic", "keyring"}  # Suggest's; nothing else uses them
 
@@ -129,7 +133,7 @@ def mac_app_shell(version: str | None = None) -> list[tuple[str, bytes, bool]]:
     from . import macapp
     files = [("Mediatheque.app/Contents/Info.plist", plistlib.dumps(macapp.info_plist(version)), False),
              ("Mediatheque.app/Contents/MacOS/Mediatheque", macapp.LAUNCHER.encode(), True)]
-    icon = ROOT / "Mediatheque.app" / "Contents" / "Resources" / "Mediatheque.icns"
+    icon = ROOT / "mediatheque" / "assets" / "modern" / "Mediatheque.icns"  # the editors' copy looks modern
     if icon.exists():
         files.append(("Mediatheque.app/Contents/Resources/Mediatheque.icns", icon.read_bytes(), False))
     return files

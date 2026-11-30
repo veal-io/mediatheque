@@ -5,7 +5,7 @@ from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import QLinearGradient, QPainter
 from PySide6.QtWidgets import QAbstractButton, QHBoxLayout, QWidget
 
-from .theme import (
+from .theme_retro import (
     BLACK, FACE, GLYPH_CLOSE, GLYPH_MAX, GLYPH_MIN, GLYPH_RESTORE, NAVY, PRESSED, RAISED,
     TITLE_END, TITLE_INACTIVE, TITLE_INACTIVE_END, WHITE, bevel, device_space, glyph, ui_font,
 )

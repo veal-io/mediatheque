@@ -31,7 +31,7 @@ Tested on a MacBook Pro (Apple silicon, macOS 15) with Python 3.15 and Google Ch
 
 **What's different from Windows:**
 - **Shortcuts use Cmd:** Cmd+1–<!-- script -->4<!-- /script --><!-- noscript: 3 --> switch tools<!-- script -->, Cmd+F finds in the script and Cmd+S saves<!-- /script -->. Quit with Cmd+Q or File > Exit.
-- **The menus stay in the window,** under the title bar, as on Windows. The Mac's own menu bar only has **Mediatheque > Quit**.
+- <!-- owner -->**The menus stay in the window,** under the title bar, as on Windows. The Mac's own menu bar only has **Mediatheque > Quit**.<!-- /owner --><!-- noscript: **The menus** are in the Mac's menu bar at the top of the screen, as in any Mac app. -->
 - **Moved projects:** when a project opens and its folder isn't where it was saved (it was on Windows, or on another drive), Mediatheque looks for a folder with the same name on your drives and in your home folder, and offers to reconnect the project to it. <!-- script-line -->
 - **Show in folder / Open** use Finder. **View Log** opens the log in the Console app.
 - **Mediatheque has its own browser on a Mac,** "Google Chrome for Testing", for the capture window, Sign In and the card previews. `Mediatheque.command` downloads it the first time (about 250 MB). macOS treats it as a separate app, so your own Chrome opens normally while Mediatheque runs. (If it's missing, Mediatheque falls back to Google Chrome. Chrome then won't open on its own while Mediatheque is running, unless it was already open.) Its sign-ins are separate from Windows and from your Chrome, so sign in with Tools > Sign In to Sites….
@@ -177,9 +177,22 @@ The sidebar on the left switches between tools: <!-- script -->Ctrl+1 Script, Ct
 The same code runs as two editions, chosen by one small file, `edition.json`, next to `Mediatheque.command`:
 
 - **Your copy has no `edition.json`.** Everything is on, including the Script tool and Suggest, and it never updates itself.
-- **An editor's copy** (made with **Tools > Pack for Another Editor…**) has `{"script": false, "suggest": false, "updates": "owner/repo"}`. It's the **Downloader**, **Screenshots** and **Credits**, nothing more: no Script tool in the sidebar or menus (Ctrl+1 is the Downloader), no Script Tutorial, no Suggest, no **Tools > Claude API Key…**, **Pack for Another Computer…**, **Pack for Another Editor…** or **Publish Update…**, and no **Help > Undo Last Update**. The Screenshots page keeps its own **Import Script…**, which pulls the article links out of a PDF or Word file.
+- **An editor's copy** (made with **Tools > Pack for Another Editor…**) has `{"script": false, "suggest": false, "look": "modern", "updates": "owner/repo"}`. It looks like a modern Mac app (see **Two looks** below) and has the **Downloader**, **Screenshots** and **Credits**, nothing more: no Script tool in the sidebar or menus (Ctrl+1 is the Downloader), no Script Tutorial, no Suggest, no **Tools > Claude API Key…**, **Pack for Another Computer…**, **Pack for Another Editor…** or **Publish Update…**, and no **Help > Undo Last Update**. The Screenshots page keeps its own **Import Script…**, which pulls the article links out of a PDF or Word file.
 
 The editors' zip doesn't just hide the Script tool, it leaves its files out: `script/`, `ui/script_page.py`, `ui/suggest_ui.py`, `ui/trim_dialog.py`, `ui/projects_dialog.py`, the tutorial (`ui/tutorial.py`, `tutorial_steps.py`, `assets/tutorial/`) and your own Tools items: packing and publishing (`transfer.py`, `ui/owner_tools.py`, `publish.py`, `ui/publish_ui.py`). The list is `LEFT_OUT` in `transfer.py`. Its `requirements.txt` drops `anthropic` and `keyring`, which only Suggest uses. A few lines shared with your copy stay in the files that remain (the capture window can still show a passage panel, for instance); with no Script tool, nothing ever reaches them.
+
+### Two looks
+
+Your copy keeps the retro Windows 98 look. The editors' copy (`"look": "modern"`) looks like a current Mac app:
+
+- **The Mac's own window and menu bar:** the standard title bar and window buttons, and the menus in the menu bar at the top of the screen (on Windows, a plain menu bar in the window).
+- **A Finder-style sidebar:** line icons in the accent color, and a rounded highlight on the current tool. The window's title is the tool's name.
+- **Grouped panels, as in System Settings:** each section is a white rounded panel on a light gray window, with its name above it. Lists sit straight in their panel, rows divided by hairlines, and a row's progress bar shows only while it's downloading.
+- **San Francisco,** the Mac's system font, and one accent color (system blue) for the main button on each page, focus and progress. Everything else is quiet: hairline borders, no bevels, no shadows.
+- **Light and dark mode,** following the Mac's setting and switching live.
+- **Its own app icon:** a blue rounded square with a white play screen, in `mediatheque/assets/modern/Mediatheque.icns` (written by `write_icns` in `theme_modern.py`).
+
+All of it is in `ui/theme_modern.py`: the colors (`LIGHT`, `DARK`), the style sheet, the icons and the sidebar. The pages themselves are shared, so a change to the Downloader, say, shows up in both looks. The editors' package leaves out `theme_retro.py`, `chrome.py`, `sidebar.py` and the pixel-art Windows icon.
 
 With `"suggest": false` alone (and no `"script"`), a copy keeps the Script tool without Suggest: leads, skipped suggestions and pointers saved in a project are kept but not shown.
 
@@ -230,9 +243,12 @@ mediatheque/
                    quote flash (overlay.js, quote.js)
   macapp.py        builds Mediatheque.app, the Mac launcher (no Terminal window)
   ui/              window, tool pages (downloader_page.py is the Downloader), folder dropdown
-    theme.py       the Windows 98 look: hand-drawn bevels, pixel-art icons
-    chrome.py      the classic title bar and min/max/close buttons
+    theme.py       the look, chosen by edition.json (see below)
 ```
+
+<!-- owner -->
+**The look:** `theme.py` picks one of two. `theme_retro.py` is the Windows 98 look of your copy: hand-drawn bevels and pixel-art icons, with `chrome.py` (the classic title bar) and `sidebar.py`. `theme_modern.py` is the macOS-style look of the editors' copy.
+<!-- /owner --><!-- noscript: **The look** is `ui/theme_modern.py`: the light and dark colors, the sidebar, the line icons, the app icon and the style sheet. -->
 
 <!-- owner -->
 **Your Tools menu items** are `ui/owner_tools.py`: **Pack for Another Computer** and **Pack for Another Editor** (`transfer.py`) and **Publish Update** (`publish.py`, `ui/publish_ui.py`). They aren't in the editors' copy.

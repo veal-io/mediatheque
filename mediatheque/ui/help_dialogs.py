@@ -16,6 +16,15 @@ from .widgets import show_in_explorer
 MARKS = {"ok": ("✓", "#008000"), "warn": ("!", "#a06000"), "fail": ("✗", "#c00000")}
 
 
+def _mark(status: str) -> tuple[str, str]:
+    mark, color = MARKS[status]
+    from .theme import LOOK
+    if LOOK == "modern":  # the look's own green, orange and red, light or dark
+        from .theme_modern import T
+        color = T[{"ok": "green", "warn": "orange", "fail": "red"}[status]]
+    return mark, color
+
+
 class ReportDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -110,7 +119,7 @@ class CheckSetupDialog(QDialog):
     def show_checks(self, checks: list) -> None:
         self._clear()
         for r, c in enumerate(checks):
-            mark, color = MARKS[c.status]
+            mark, color = _mark(c.status)
             m = QLabel(mark)
             m.setStyleSheet(f"color: {color}; font-weight: bold;")
             m.setAlignment(Qt.AlignTop | Qt.AlignHCenter)
