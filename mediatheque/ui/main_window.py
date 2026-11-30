@@ -19,7 +19,6 @@ from ..engine import YTDLP_VERSION
 from .chrome import TitleBar
 from .credits_page import CreditsPage
 from .screenshots_page import ScreenshotsPage
-from .script_page import ScriptPage
 from .downloader_page import DownloaderPage
 from .sidebar import Sidebar
 from .theme import WINDOW, bevel, device_space, make_icon, tool_icon
@@ -31,6 +30,8 @@ BORDER = 4  # classic window border, logical pixels
 READY = "Ready"
 TOOLS = [("script", "Script"), ("downloader", "Downloader"), ("screenshots", "Screenshots"),
          ("credits", "Credits")]  # sidebar order; Ctrl+1… follow it
+if not edition.SCRIPT:  # an editor's copy without the Script tool (its files aren't even there)
+    TOOLS = [t for t in TOOLS if t[0] != "script"]
 _OLD_ORDER = ["downloader", "screenshots", "credits", "script"]  # how "tool" was saved before
 TOOL_TITLES = {"downloader": "Downloader", "screenshots": "Article Screenshots", "credits": "Credit Generator",
                "script": "Script"}
@@ -107,11 +108,14 @@ class MainWindow(QMainWindow):
         self.screenshots = ScreenshotsPage(settings, self.folders)
         self.screenshots.status.connect(self.show_status)
         self.screenshots.send_to_downloader.connect(self._queue_videos)
-        # The Script page shares the capture window with the Screenshots page (one browser profile).
-        self.script = ScriptPage(settings, self.folders, self.screenshots.worker)
-        self.script.status.connect(self.show_status)
-        self.pages = {"downloader": self.downloader, "screenshots": self.screenshots, "credits": self.credits,
-                      "script": self.script}
+        self.pages = {"downloader": self.downloader, "screenshots": self.screenshots, "credits": self.credits}
+        self.script = None
+        if edition.SCRIPT:
+            from .script_page import ScriptPage
+            # The Script page shares the capture window with the Screenshots page (one browser profile).
+            self.script = ScriptPage(settings, self.folders, self.screenshots.worker)
+            self.script.status.connect(self.show_status)
+            self.pages["script"] = self.script
         self.stack = QStackedWidget()
         for key, _label in TOOLS:
             self.stack.addWidget(self.pages[key])
@@ -170,8 +174,9 @@ class MainWindow(QMainWindow):
             return act
 
         file_menu = self.menu.addMenu("&File")
-        action(file_menu, "Open Script &Project…",
-               lambda: (self.show_tool(self._tool_index("script")), self.script.browse()), "Ctrl+P")
+        if self.script is not None:
+            action(file_menu, "Open Script &Project…",
+                   lambda: (self.show_tool(self._tool_index("script")), self.script.browse()), "Ctrl+P")
         action(file_menu, "Import &Script for Screenshots…",
                lambda: (self.show_tool(self._tool_index("screenshots")), self.screenshots.browse_script()), "Ctrl+Shift+I")
         action(file_menu, "&Import Patron CSV…",
@@ -202,10 +207,11 @@ class MainWindow(QMainWindow):
             action(tools, "Claude &API Key…", self._api_key)
 
         help_menu = self.menu.addMenu("&Help")
-        action(help_menu, "Script &Tutorial…", self.start_tutorial)
-        self.delete_practice_action = action(help_menu, "&Delete Practice Project", self._delete_practice)
+        if self.script is not None:
+            action(help_menu, "Script &Tutorial…", self.start_tutorial)
+            self.delete_practice_action = action(help_menu, "&Delete Practice Project", self._delete_practice)
+            help_menu.addSeparator()
         help_menu.aboutToShow.connect(self._help_menu_opening)
-        help_menu.addSeparator()
         action(help_menu, "&Report a Problem…", self._report_problem)
         action(help_menu, "Check &Setup…", self._check_setup)
         from ..updates import can_update
@@ -227,8 +233,9 @@ class MainWindow(QMainWindow):
         self._tour.start()
 
     def _help_menu_opening(self) -> None:
-        from .tutorial import practice_exists
-        self.delete_practice_action.setEnabled(practice_exists() and getattr(self, "_tour", None) is None)
+        if self.script is not None:
+            from .tutorial import practice_exists
+            self.delete_practice_action.setEnabled(practice_exists() and getattr(self, "_tour", None) is None)
         if hasattr(self, "undo_update_action"):
             from ..updates import backup_version
             back = backup_version()
@@ -237,8 +244,13 @@ class MainWindow(QMainWindow):
 
     # -- updates (an editor's copy) -----------------------------------------------------------
 
+    def _active(self) -> int:
+        """Downloads and captures still running, in every tool."""
+        return (self.downloader.active_count() + self.screenshots.active_count()
+                + (self.script.active_count() if self.script is not None else 0))
+
     def _busy(self) -> bool:
-        return bool(self.downloader.active_count() + self.screenshots.active_count() + self.script.active_count())
+        return bool(self._active())
 
     def startup_checks(self) -> None:
         """After the window is up: an editor's copy checks for updates (once a day)."""
@@ -303,7 +315,8 @@ class MainWindow(QMainWindow):
 
     def _publish_update(self) -> None:
         from .publish_ui import PublishDialog
-        self.script.save_all()
+        if self.script is not None:
+            self.script.save_all()
         PublishDialog(self.settings, self).exec()
 
     def _delete_practice(self) -> None:
@@ -320,7 +333,8 @@ class MainWindow(QMainWindow):
         self._status_timer.start(ms)
 
     def _pack_for_transfer(self) -> None:
-        """Tools > Pack for Another Computer: the app and every script project in one zip."""
+        """Tools > Pack for Another Computer: the app and every script project in one zip (just the
+        app, in a copy without the Script tool)."""
         from PySide6.QtWidgets import QFileDialog
         from ..transfer import pack
         name = "Mediatheque for Mac.zip" if sys.platform == "win32" else "Mediatheque transfer.zip"
@@ -329,13 +343,19 @@ class MainWindow(QMainWindow):
                                               "Zip files (*.zip)")
         if not path:
             return
-        self.script.save_all()
+        if self.script is not None:
+            self.script.save_all()
         try:
             n = pack(Path(path))
         except OSError as e:
             QMessageBox.warning(self, "Pack for Another Computer", f"Couldn't write the zip:\n\n{e}")
             return
         show_in_explorer(path)
+        if self.script is None:
+            QMessageBox.information(self, "Pack for Another Computer",
+                                    f"Packed Mediatheque into\n{path}\n\nUnzip it into the other computer's home "
+                                    "folder, then double-click Mediatheque.command.")
+            return
         QMessageBox.information(
             self, "Pack for Another Computer",
             f"Packed Mediatheque and {n} script project{'s' if n != 1 else ''} into\n{path}\n\n"
@@ -363,7 +383,8 @@ class MainWindow(QMainWindow):
                    "Update… sets them up; pack again after that.")
         QMessageBox.information(
             self, "Pack for Another Editor",
-            f"Packed {len(names)} files into\n{path}\n\nIt has Suggest switched off and none of your projects, "
+            f"Packed {len(names)} files into\n{path}\n\nIt has the Downloader, Screenshots and Credits (no Script "
+            "tool, no Suggest) and none of your projects, "
             f"settings or patron lists. {updates}\n\nSend the editor the zip and say: unzip it into your home "
             "folder, then double-click Mediatheque.command. EDITOR_SETUP.md inside has the rest.")
 
@@ -379,7 +400,8 @@ class MainWindow(QMainWindow):
             self, "About Mediatheque",
             f"<b>Mediatheque {__version__}</b>" + (" (editor edition)" if edition.EDITOR else "")
             + "<br>Video essay multi-tool: YouTube, TikTok, Instagram and Facebook downloader,"
-            " article screenshots, script projects, and the patron Credit Generator.<br><br>"
+            + (" article screenshots, script projects," if self.script is not None else " article screenshots")
+            + " and the patron Credit Generator.<br><br>"
             f"Engine: yt-dlp {YTDLP_VERSION}")
 
     def _report_problem(self) -> None:
@@ -400,7 +422,7 @@ class MainWindow(QMainWindow):
             self.downloader.link.setFocus()
         elif key == "screenshots":
             self.screenshots.link.setFocus()
-        elif key == "script":
+        elif key == "script" and self.script is not None:
             self.script.view.setFocus()
         else:
             self.credits.import_btn.setFocus()
@@ -522,16 +544,16 @@ class MainWindow(QMainWindow):
     # -- closing -------------------------------------------------------------------
 
     def closeEvent(self, event) -> None:  # noqa: N802
-        active = (self.downloader.active_count() + self.screenshots.active_count()
-                  + self.script.active_count())
+        active = self._active()
         if active and QMessageBox.question(
                 self, "Mediatheque",
                 f"{active} download(s) still in progress. Quit and cancel them?") != QMessageBox.Yes:
             event.ignore()
             return
         self.downloader.shutdown()
-        self.script.save_all()  # every open script project, on disk before quitting
-        self.script.shutdown()
+        if self.script is not None:
+            self.script.save_all()  # every open script project, on disk before quitting
+            self.script.shutdown()
         self.screenshots.shutdown()  # closes the capture browser
         self.settings.data["window"] = {
             "geometry": bytes(self.saveGeometry().toBase64()).decode(),

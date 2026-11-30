@@ -30,7 +30,7 @@ log = logging.getLogger("mediatheque")
 
 def pack(dest: Path) -> int:
     """Write the zip. Returns how many script projects went in."""
-    projects = sorted((data_dir() / "projects").glob("*.json"))
+    projects = sorted((data_dir() / "projects").glob("*.json")) if edition.SCRIPT else []
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(ROOT.rglob("*")):
             rel = path.relative_to(ROOT)
@@ -67,13 +67,51 @@ EDITOR_FILES = ["Mediatheque.command", "Mediatheque.bat", "requirements.txt", "R
 EDITOR_DIRS = ["mediatheque"]
 NEVER = (".csv", ".pyc", ".DS_Store")
 
+# The editors' copy is the Downloader, Screenshots and Credits. These are used only by the Script tool
+# (and Suggest and the Script Tutorial, which belong to it) or only by the owner (publishing updates),
+# so they aren't in the package at all. Nothing that is in it imports them while edition.json says
+# "script": false (the tests check by running the unpacked copy).
+EDITION = {"script": False, "suggest": False}
+LEFT_OUT = [
+    "mediatheque/script/",                 # Script projects, .docx reading, previews, Suggest
+    "mediatheque/ui/script_page.py",
+    "mediatheque/ui/suggest_ui.py",
+    "mediatheque/ui/trim_dialog.py",       # Choose What to Import
+    "mediatheque/ui/projects_dialog.py",   # Manage Projects
+    "mediatheque/ui/tutorial.py",          # the Script Tutorial
+    "mediatheque/tutorial_steps.py",
+    "mediatheque/assets/tutorial/",
+    "mediatheque/publish.py",              # Tools > Publish Update (the owner's copy only)
+    "mediatheque/ui/publish_ui.py",
+]
+LEFT_OUT_PACKAGES = {"anthropic", "keyring"}  # Suggest's; nothing else uses them
+
+
+def left_out(rel: str) -> bool:
+    return any(rel == x or (x.endswith("/") and rel.startswith(x)) for x in LEFT_OUT)
+
+
+def editor_requirements(text: str) -> str:
+    """requirements.txt without the packages only the Script tool's Suggest needs."""
+    keep = [line for line in text.splitlines()
+            if re.split(r"[\s<>=!~\[;]", line.strip(), maxsplit=1)[0].lower() not in LEFT_OUT_PACKAGES]
+    return "\n".join(keep) + "\n"
+
 
 def editor_text(md: str) -> str:
-    """README.md as the editor gets it: parts marked <!-- owner -->…<!-- /owner --> (the owner's own
-    notes) and <!-- suggest -->…<!-- /suggest --> (Suggest, which the editor's copy doesn't have) are
-    taken out."""
-    for tag in ("owner", "suggest"):
+    """README.md as the editors get it. Marked parts of the owner's README are taken out:
+
+        <!-- owner -->…<!-- /owner -->       the owner's own notes
+        <!-- script -->…<!-- /script -->     the Script tool (and Suggest, Script Tutorial)
+        <!-- suggest -->…<!-- /suggest -->   Suggest
+        a line containing <!-- script-line -->   that whole line (a table row, say)
+
+    and <!-- noscript: text --> becomes "text" (what the editors' copy says instead, such as
+    a different keyboard shortcut). All of these are invisible in the owner's README."""
+    md = "".join(line for line in md.splitlines(keepends=True) if "<!-- script-line -->" not in line)
+    for tag in ("owner", "script", "suggest"):
         md = re.sub(rf"<!-- {tag} -->.*?<!-- /{tag} -->\n?", "", md, flags=re.S)
+    md = re.sub(r"<!-- noscript: (.*?) -->", r"\1", md, flags=re.S)
     return re.sub(r"\n{3,}", "\n\n", md)
 
 
@@ -104,23 +142,25 @@ def editor_files() -> list[tuple[Path, str]]:
     for d in EDITOR_DIRS:
         for path in sorted((ROOT / d).rglob("*")):
             rel = path.relative_to(ROOT)
-            if path.is_dir() or "__pycache__" in rel.parts or path.name.endswith(NEVER):
+            if path.is_dir() or "__pycache__" in rel.parts or path.name.endswith(NEVER) or left_out(rel.as_posix()):
                 continue
             out.append((path, rel.as_posix()))
     return out
 
 
 def pack_editor(dest: Path, updates: str = "", version: str | None = None) -> list[str]:
-    """Write an editor's copy: the app with Suggest switched off, updating itself from `updates`
-    ("owner/repo" on GitHub, or "" for none). Returns the names in the zip, after checking that
-    nothing personal got in."""
-    edition_json = json.dumps({"suggest": False, "updates": updates} if updates else {"suggest": False}, indent=2)
+    """Write an editor's copy: the Downloader, Screenshots and Credits (no Script tool, no Suggest),
+    updating itself from `updates` ("owner/repo" on GitHub, or "" for none). Returns the names in
+    the zip, after checking that nothing personal or Script-only got in."""
+    edition_json = json.dumps({**EDITION, "updates": updates} if updates else EDITION, indent=2)
     tmp = dest.with_name(dest.name + ".part")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         for src, rel in editor_files():
             data = src.read_bytes()
             if rel.endswith(".md"):
                 data = editor_text(data.decode("utf-8")).encode("utf-8")
+            elif rel == "requirements.txt":
+                data = editor_requirements(data.decode("utf-8")).encode("utf-8")
             _write(z, data, Path("Mediatheque") / rel, src.name in EXECUTABLE, src)
         for rel, data, executable in mac_app_shell(version):
             _write(z, data, Path("Mediatheque") / rel, executable)
@@ -146,6 +186,7 @@ def check_editor_zip(names: list[str]) -> list[str]:
                                  "suggest_profile.json")
                 or parts[-1].endswith((".log", ".pyc"))):
             bad.append(n)
+    bad += [n for n in names if left_out(n.removeprefix("Mediatheque/"))]
     if "Mediatheque/edition.json" not in names:
         bad.append("(no edition.json)")
     return bad
@@ -158,9 +199,9 @@ def import_transfer() -> int:
     if not folder.is_dir():
         return 0
     dest = data_dir() / "projects"
-    dest.mkdir(parents=True, exist_ok=True)
     count = 0
-    for src in sorted((folder / "projects").glob("*.json")):
+    for src in sorted((folder / "projects").glob("*.json")) if edition.SCRIPT else []:
+        dest.mkdir(parents=True, exist_ok=True)
         target = dest / src.name
         if target.exists() and _updated(target) >= _updated(src):
             continue

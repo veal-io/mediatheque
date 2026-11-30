@@ -1,6 +1,6 @@
 # Mediatheque
 
-One desktop app for a video essay editor's prep work: downloading YouTube, TikTok, Instagram, Facebook, Reddit and X videos, screenshotting articles, working through a script's sources, and building patron credits.
+One desktop app for a video essay editor's prep work: downloading YouTube, TikTok, Instagram, Facebook, Reddit and X videos, screenshotting articles, <!-- script -->working through a script's sources, <!-- /script -->and building patron credits.
 
 ## Run it
 
@@ -30,20 +30,20 @@ Tested on a MacBook Pro (Apple silicon, macOS 15) with Python 3.15 and Google Ch
 <!-- /suggest -->
 
 **What's different from Windows:**
-- **Shortcuts use Cmd:** Cmd+1–4 switch tools, Cmd+F finds in the script and Cmd+S saves. Quit with Cmd+Q or File > Exit.
+- **Shortcuts use Cmd:** Cmd+1–<!-- script -->4<!-- /script --><!-- noscript: 3 --> switch tools<!-- script -->, Cmd+F finds in the script and Cmd+S saves<!-- /script -->. Quit with Cmd+Q or File > Exit.
 - **The menus stay in the window,** under the title bar, as on Windows. The Mac's own menu bar only has **Mediatheque > Quit**.
-- **Moved projects:** when a project opens and its folder isn't where it was saved (it was on Windows, or on another drive), Mediatheque looks for a folder with the same name on your drives and in your home folder, and offers to reconnect the project to it.
+- **Moved projects:** when a project opens and its folder isn't where it was saved (it was on Windows, or on another drive), Mediatheque looks for a folder with the same name on your drives and in your home folder, and offers to reconnect the project to it. <!-- script-line -->
 - **Show in folder / Open** use Finder. **View Log** opens the log in the Console app.
 - **Mediatheque has its own browser on a Mac,** "Google Chrome for Testing", for the capture window, Sign In and the card previews. `Mediatheque.command` downloads it the first time (about 250 MB). macOS treats it as a separate app, so your own Chrome opens normally while Mediatheque runs. (If it's missing, Mediatheque falls back to Google Chrome. Chrome then won't open on its own while Mediatheque is running, unless it was already open.) Its sign-ins are separate from Windows and from your Chrome, so sign in with Tools > Sign In to Sites….
 - **Cookies:** set the Downloader's Cookies to **Firefox** and sign in to YouTube in Firefox, as on Windows.
 - **Resizing the capture box:** **Option+Wheel** sets the height and **Cmd+Wheel** the width. Ctrl+Wheel works too, unless macOS's zoom (Accessibility > Zoom > "Use scroll gesture with modifier keys") is turned on, because it takes Ctrl+scroll first. On a trackpad the box follows how far you swipe.
 - **Recording:** V takes the capture window full screen with the control bar at the bottom. macOS would put that bar in the video, so on a Mac it **hides while recording**: click **Start Recording**, and press **Control+S** to end. The bar comes back to save or discard. Recordings are the whole screen at full Retina size, 60 fps, H.264 with HD (Rec. 709) colour.
 - **Conversions** (VP9/AV1 downloads, recordings) use Apple's hardware H.264 encoder.
-- **Files** are in `~/Library/Application Support/Mediatheque` (settings, logs, projects), not `%APPDATA%`.
+- **Files** are in `~/Library/Application Support/Mediatheque` (settings, logs<!-- script -->, projects<!-- /script -->), not `%APPDATA%`.
 
 ## Using it
 
-1. Click **Downloader** in the sidebar (or press Ctrl+2). It's one page for every platform.
+1. Click **Downloader** in the sidebar (or press Ctrl+<!-- script -->2<!-- /script --><!-- noscript: 1 -->). It's one page for every platform.
 2. Paste a YouTube, TikTok, Instagram, Facebook, Reddit or X link and press **Enter** (or click **Download**). You can paste several links at once, in any mix of platforms. Each row says which platform it's from, and downloads from different platforms run side by side. Links that aren't videos, such as articles, are left in the box.
 3. **Save to** is the dropdown of your download folders. Choose **Choose another folder…** to add a folder. Right-click the dropdown to remove a folder from the list.
 4. **Quality** applies to every platform: **Best quality**, **4K**, **1440p**, **1080p H.264**, **720p H.264**, or audio only. The resolutions are YouTube sizes. TikTok uses its H.264 version for the H.264 choices, and Instagram, Facebook, Reddit and X always download their best version. Every choice gives you files that open in Premiere Pro:
@@ -62,15 +62,15 @@ Each finished download has its own **Copy Source** button, which copies that vid
 
 **Facebook:** the Downloader takes Facebook videos and reels (`/watch`, `/reel/`, `/videos/`, `fb.watch`, `/share/v/` and `/share/r/` links). Written posts aren't videos, so in a script they go to the Screenshotter instead.
 
-**Reddit:** paste a post's link (from the address bar or Share > Copy link), a `redd.it` short link or a `v.redd.it` link. Reddit only hands out videos to signed-in accounts, so sign in to Reddit in Firefox and set Cookies to **Firefox**. Files are named `Title - u_name [id].mp4`. In the Script tool, Execute checks each Reddit post for a video and sorts it (see **X and Reddit posts** under Script). On the Screenshots page, imported Reddit posts count as articles, and only `v.redd.it` links count as videos.
+**Reddit:** paste a post's link (from the address bar or Share > Copy link), a `redd.it` short link or a `v.redd.it` link. Reddit only hands out videos to signed-in accounts, so sign in to Reddit in Firefox and set Cookies to **Firefox**. Files are named `Title - u_name [id].mp4`.<!-- script --> In the Script tool, Execute checks each Reddit post for a video and sorts it (see **X and Reddit posts** under Script).<!-- /script --> On the Screenshots page, imported Reddit posts count as articles, and only `v.redd.it` links count as videos.
 
-**X (Twitter):** paste a post's link (`x.com/…/status/…`, or twitter.com, or an fxtwitter / vxtwitter / fixupx share link). Public videos download without signing in. For posts X only shows to signed-in accounts, sign in to X in Firefox and set Cookies to **Firefox**. A post with several videos downloads them all. In the Script tool, Execute checks each X post for a video and sorts it (see **X and Reddit posts** under Script). On the Screenshots page, imported X posts count as articles.
+**X (Twitter):** paste a post's link (`x.com/…/status/…`, or twitter.com, or an fxtwitter / vxtwitter / fixupx share link). Public videos download without signing in. For posts X only shows to signed-in accounts, sign in to X in Firefox and set Cookies to **Firefox**. A post with several videos downloads them all.<!-- script --> In the Script tool, Execute checks each X post for a video and sorts it (see **X and Reddit posts** under Script).<!-- /script --> On the Screenshots page, imported X posts count as articles.
 
 **File names:** TikTok, Instagram and X downloads are named after the creator's handle: `@user.mp4`. More videos from the same creator become `@user (2).mp4`, `@user (3).mp4` and so on. YouTube downloads are named `Title - Channel.mp4`. To change a naming scheme, edit `rename` in that platform's file in `mediatheque/platforms/`.
 
 ## Article Screenshots
 
-Click **Screenshots** in the sidebar (or press Ctrl+3), choose **Save to**, then:
+Click **Screenshots** in the sidebar (or press Ctrl+<!-- script -->3<!-- /script --><!-- noscript: 2 -->), choose **Save to**, then:
 
 - **Import Script…** (or drag a PDF or Word script onto the window) queues every article it links to. TikTok, Instagram and YouTube links are set aside, and **Send Video Links to Downloader** queues them in the Downloader.
 - **Link** + Enter adds a late addition. If the capture window is already open, it joins the queue.
@@ -87,11 +87,11 @@ A capture window (Microsoft Edge) opens and shows each article in turn. If the l
 | **B** | Browse mode: use the page normally, to sign in, close a popup or pass an age gate. **B** again to go back to capturing |
 | **Record Screen** button or **V** | Record the screen instead (see below) |
 | **C** | Hide or show sticky headers and floating bars |
-| **H** | Hide or show the script passage panel (captures started from a script) |
+| **H** | Hide or show the script passage panel (captures started from a script) <!-- script-line --> |
 | **R** | Reset the page: reload it, return to the quote and replay the highlight. In review, also throws away the shot |
 | **S** / **Esc** | Skip this article / finish the session |
 
-**Recording the screen:** click **● Record Screen** in the capture window's bar, or press **V**, from the Screenshots page or the Script tool's Execute Screenshotter. The article goes full screen and works like Browse mode, so you can scroll and click normally. A small control bar at the bottom of the screen holds the buttons. You can see it, but it doesn't appear in the video.
+**Recording the screen:** click **● Record Screen** in the capture window's bar, or press **V**, from the Screenshots page<!-- script --> or the Script tool's Execute Screenshotter<!-- /script -->. The article goes full screen and works like Browse mode, so you can scroll and click normally. A small control bar at the bottom of the screen holds the buttons. You can see it, but it doesn't appear in the video.
 - **● Start Recording** becomes clickable after a few seconds, once Edge's full-screen notice has faded. **Back** returns to the Screenshotter without recording.
 - **■ End Recording** finishes the video. Then choose **Save, Next Article**, **Save, Record Another**, or **Discard**, which deletes it and returns to the Screenshotter on that page. **Watch** opens it in your video player first.
 - **Where they go:** a `Screen Records` folder in the project folder, beside `Screen Captures`. From the Screenshots page, that's inside the **Save to** folder, or beside it if **Save to** is a `Screen Captures` folder. Files are named like shots, as `7_NYT_Headline Words.mp4`, with `(2)` and so on.
@@ -103,6 +103,7 @@ Shots are saved at 3× resolution as `NYT_Headline Words.png`, with `(2)`, `(3)`
 
 Sign-ins and age gates you clear in the capture window are remembered for next time. Articles you skip, or don't reach before finishing, can be revisited with **Resume**.
 
+<!-- script -->
 ## Script
 
 Click **Script** at the top of the sidebar (or press Ctrl+1, or **File > Open Script Project…**). In Google Docs, download the script as **Word (.docx)**, then **Import Script…** (or drag it onto the window).
@@ -158,25 +159,31 @@ Click **Script** at the top of the sidebar (or press Ctrl+1, or **File > Open Sc
 - **Afterwards:** at the end, or on **Exit Tour**, it offers to delete the practice project (the folder and its project file), then goes back to the script you had open. **Help > Delete Practice Project** does the same later.
 - **Changing the wording:** every step's title, text, what it outlines and what it waits for is in `mediatheque/tutorial_steps.py`, with notes at the top on what each field does.
 
+<!-- /script -->
+
 ## Credit Generator
 
-Click **Credits** in the sidebar (or press Ctrl+4):
+Click **Credits** in the sidebar (or press Ctrl+<!-- script -->4<!-- /script --><!-- noscript: 3 -->):
 
 1. Click **Import CSV…** and pick your Patreon members export, or drag the CSV onto the window.
 2. The names from the `Name` column are split into three lists, in file order.
 3. Click **Copy List 1/2/3** and paste each list into the credits MOGRT in Premiere.
 
-The sidebar on the left switches between tools: Ctrl+1 Script, Ctrl+2 Downloader, Ctrl+3 Screenshots, Ctrl+4 Credits.
+The sidebar on the left switches between tools: <!-- script -->Ctrl+1 Script, Ctrl+2 Downloader, Ctrl+3 Screenshots, Ctrl+4 Credits.<!-- /script --><!-- noscript: Ctrl+1 Downloader, Ctrl+2 Screenshots, Ctrl+3 Credits. -->
 
 <!-- owner -->
 ## Editions: your copy and an editor's copy
 
 The same code runs as two editions, chosen by one small file, `edition.json`, next to `Mediatheque.command`:
 
-- **Your copy has no `edition.json`.** Everything is on, including Suggest, and it never updates itself.
-- **An editor's copy** (made with **Tools > Pack for Another Editor…**) has `{"suggest": false, "updates": "owner/repo"}`. Suggest is gone: no **Suggest** button on cards, no Suggest items when you right-click the script, no **Lead** rows, no **Tools > Claude API Key…**, and the `anthropic` and `keyring` packages aren't loaded. Video leads, skipped suggestions and pointers saved in a project you send them are kept as they are, just not shown, so the project comes back to you intact.
+- **Your copy has no `edition.json`.** Everything is on, including the Script tool and Suggest, and it never updates itself.
+- **An editor's copy** (made with **Tools > Pack for Another Editor…**) has `{"script": false, "suggest": false, "updates": "owner/repo"}`. It's the **Downloader**, **Screenshots** and **Credits**, nothing more: no Script tool in the sidebar or menus (Ctrl+1 is the Downloader), no Script Tutorial, no Suggest, no **Tools > Claude API Key…**, **Pack for Another Editor…** or **Publish Update…**. The Screenshots page keeps its own **Import Script…**, which pulls the article links out of a PDF or Word file.
 
-**Tools > Pack for Another Editor…** makes the editor's zip, `Mediatheque-editor-<version>.zip` on the Desktop. Don't use **Pack for Another Computer…** for an editor: that one carries all your projects. The editor's zip has only the app (the `mediatheque` folder, both launchers, Mediatheque.app, `requirements.txt`), README.md, EDITOR_SETUP.md and `edition.json`. It leaves out `.venv`, git, transfers, LESSONS.md, MAC.md, EDITOR_EDITION.md, the old `Credit Generator` folder (the Credits tool is built in), every `.csv`, and all your data (projects, settings, Suggest profile, logs and browser sign-ins live in Application Support, not in the folder). It checks its own contents before saving and refuses if anything personal slipped in. Parts of this README marked `<!-- owner -->` or `<!-- suggest -->` are taken out of the editor's copy. Mediatheque.app goes in as a bare launcher with no paths from your Mac; the editor's first launch fills in the rest.
+The editors' zip doesn't just hide the Script tool, it leaves its files out: `script/`, `ui/script_page.py`, `ui/suggest_ui.py`, `ui/trim_dialog.py`, `ui/projects_dialog.py`, the tutorial (`ui/tutorial.py`, `tutorial_steps.py`, `assets/tutorial/`) and the publishing code (`publish.py`, `ui/publish_ui.py`). The list is `LEFT_OUT` in `transfer.py`. Its `requirements.txt` drops `anthropic` and `keyring`, which only Suggest uses. A few lines shared with your copy stay in the files that remain (the capture window can still show a passage panel, for instance); with no Script tool, nothing ever reaches them.
+
+With `"suggest": false` alone (and no `"script"`), a copy keeps the Script tool without Suggest: leads, skipped suggestions and pointers saved in a project are kept but not shown.
+
+**Tools > Pack for Another Editor…** makes the editor's zip, `Mediatheque-editor-<version>.zip` on the Desktop. Don't use **Pack for Another Computer…** for an editor: that one carries all your projects. The editor's zip has only the app (the `mediatheque` folder, both launchers, Mediatheque.app, `requirements.txt`), README.md, EDITOR_SETUP.md and `edition.json`. It leaves out `.venv`, git, transfers, LESSONS.md, MAC.md, EDITOR_EDITION.md, the old `Credit Generator` folder (the Credits tool is built in), every `.csv`, and all your data (projects, settings, Suggest profile, logs and browser sign-ins live in Application Support, not in the folder). It checks its own contents before saving and refuses if anything personal slipped in. Parts of this README marked `<!-- owner -->`, `<!-- script -->` or `<!-- suggest -->` (and lines with `<!-- script-line -->`) are taken out of the editor's copy, and `<!-- noscript: … -->` shows what it says instead, such as Ctrl+1 for the Downloader. Mediatheque.app goes in as a bare launcher with no paths from your Mac; the editor's first launch fills in the rest.
 
 ### Publishing an update to editors
 
@@ -192,7 +199,7 @@ The first time, it also creates the public page (named `mediatheque` unless you 
 
 **On the editor's side:** Mediatheque checks GitHub once a day when it opens (and right away from **Help > Check for Updates**). It shows "Update available", your notes, and **Update Now** / **Later**. The download is checked against its SHA-256 before anything changes, unpacked to a temporary folder first, then swapped in: the `mediatheque` package, launchers, Mediatheque.app's launcher, `requirements.txt`, `edition.json` and the docs. `.venv` stays, and the editor's projects, settings and logs aren't touched. The previous version goes to `update-backup/` for **Help > Undo Last Update**. If a new version needs a new package, the launcher installs it on the next start (it remembers a fingerprint of `requirements.txt` in `.venv/requirements.sha`). Your own copy never installs updates: it has no `edition.json`, and it's a git folder.
 
-The switch is read in `mediatheque/edition.py`. Improvements you make to your copy reach the editor's copy unchanged, with Suggest still switched off.
+The switches are read in `mediatheque/edition.py`. Improvements you make to the Downloader, Screenshots or Credits reach the editors' copies unchanged, still without the Script tool.
 <!-- /owner -->
 
 ## When something breaks
@@ -219,9 +226,6 @@ mediatheque/
   osutil.py        the Windows / Mac differences (opening files, Finder vs Explorer, capture exclusion)
   transfer.py      Tools > Pack for Another Computer, and importing that on the other computer
   credits.py       Credit Generator: reads the CSV and splits the names into three lists
-  script/          Script projects: .docx reading and automatic highlights (docx.py),
-                   saved projects (project.py), link previews (previews.py)<!-- suggest --> and
-                   Claude's source suggestions (suggest.py; window in ui/suggest_ui.py)<!-- /suggest -->
   screenshots/     Article Screenshots: script link extraction (links.py), file naming
                    (naming.py), the capture window (session.py) and its in-page box and
                    quote flash (overlay.js, quote.js)
@@ -230,5 +234,9 @@ mediatheque/
     theme.py       the Windows 98 look: hand-drawn bevels, pixel-art icons
     chrome.py      the classic title bar and min/max/close buttons
 ```
+
+<!-- script -->
+**The Script tool** is `script/`: .docx reading and automatic highlights (`docx.py`), saved projects (`project.py`) and link previews (`previews.py`)<!-- suggest -->, plus Claude's source suggestions (`suggest.py`, window in `ui/suggest_ui.py`)<!-- /suggest -->. Its page is `ui/script_page.py`, and the Script Tutorial is `ui/tutorial.py` with its wording in `tutorial_steps.py`.
+<!-- /script -->
 
 The bundled ffmpeg (`imageio-ffmpeg`) merges video with audio, and the bundled Deno runtime unlocks YouTube's full set of formats. Neither needs a separate install.

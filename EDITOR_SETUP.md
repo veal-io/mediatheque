@@ -1,6 +1,6 @@
 # Setting up Mediatheque (editor's copy)
 
-Mediatheque is a prep tool for video essays: it downloads videos, screenshots articles and works through a script's sources with you. This page gets it running on a Mac. It takes about 15 minutes, most of it waiting.
+Mediatheque is a prep tool for video essays: it downloads videos from YouTube, TikTok, Instagram, Facebook, Reddit and X, screenshots articles, and builds patron credits. This page gets it running on a Mac. It takes about 15 minutes, most of it waiting.
 
 ## 1. Before you start
 
@@ -40,17 +40,23 @@ If it ever won't open, double-click **Mediatheque.command** instead: the Termina
 
 ## 6. Learning it
 
-**Help > Script Tutorial…** is a five-minute guided tour of the Script tool, using a practice script, so none of your work is touched. Start it from the Help menu whenever you like. **README.md** in the Mediatheque folder describes every feature in detail.
+Mediatheque has three tools, in the sidebar on the left:
+
+- **Downloader** (Cmd+1): paste one or more video links and press Enter. Files open straight in Premiere.
+- **Screenshots** (Cmd+2): paste an article link, or **Import Script…** to go through every article a PDF or Word file links to. A capture window opens on each article: move the box, click to snap, then **Y** to keep it.
+- **Credits** (Cmd+3): import the Patreon members CSV, then copy each of the three lists of names into the credits template in Premiere.
+
+**README.md** in the Mediatheque folder describes every feature in detail.
 
 ## 7. Updates
 
-Updates arrive by themselves. When a new version is out, Mediatheque says **Update available** when it opens (it checks once a day) and shows what's new. Click **Update Now**, then **Restart Now**. Your projects, settings and downloads aren't touched.
+Updates arrive by themselves. When a new version is out, Mediatheque says **Update available** when it opens (it checks once a day) and shows what's new. Click **Update Now**, then **Restart Now**. Your settings and downloads aren't touched.
 
 - **Help > Check for Updates** checks right away.
 - **Help > Undo Last Update** goes back to the version you had before, if an update causes trouble.
 
 ## 8. Getting help
 
-If something goes wrong, choose **Help > Report a Problem…**. It saves a zip on your Desktop with Mediatheque's logs and its version number. Send that zip to whoever gave you Mediatheque, with a line on what you were doing. It doesn't include your projects, cookies or passwords.
+If something goes wrong, choose **Help > Report a Problem…**. It saves a zip on your Desktop with Mediatheque's logs and its version number. Send that zip to whoever gave you Mediatheque, with a line on what you were doing. It doesn't include your files, cookies or passwords.
 
 For downloads that stop working, try **Tools > Update Engine** first: sites change often, and the update usually fixes it.

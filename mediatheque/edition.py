@@ -3,13 +3,16 @@
 The owner's copy has everything. An editor's copy has an `edition.json` next to
 Mediatheque.command, made by Tools > Pack for Another Editor…:
 
-    {"suggest": false, "updates": "owner/repo"}
+    {"script": false, "suggest": false, "updates": "owner/repo"}
 
+    script    False leaves out the Script tool and everything only it uses (its projects,
+              the Script Tutorial, Suggest): the copy is the Downloader, Screenshots and
+              Credits. The editor's package doesn't even contain those files.
     suggest   False hides Suggest (Claude) everywhere, and the anthropic and keyring
-              packages aren't loaded at all.
+              packages aren't loaded at all. (No Script means no Suggest either.)
     updates   The GitHub repository this copy updates itself from (Help > Check for Updates).
 
-With no edition.json (the owner's copy), Suggest is on and the copy never updates itself.
+With no edition.json (the owner's copy), everything is on and the copy never updates itself.
 """
 from __future__ import annotations
 
@@ -35,5 +38,6 @@ def _load() -> dict:
 _data = _load()
 
 EDITOR: bool = FILE.exists()                     # an editor's copy (made by Pack for Another Editor)
-SUGGEST: bool = bool(_data.get("suggest", True))  # Suggest (Claude) on highlights
+SCRIPT: bool = bool(_data.get("script", True))    # the Script tool, its projects and the Script Tutorial
+SUGGEST: bool = SCRIPT and bool(_data.get("suggest", True))  # Suggest (Claude) on highlights
 UPDATES: str = str(_data.get("updates") or "")    # "owner/repo" on GitHub, or "" for no updates
