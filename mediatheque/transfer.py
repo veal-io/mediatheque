@@ -83,6 +83,8 @@ LEFT_OUT = [
     "mediatheque/assets/tutorial/",
     "mediatheque/publish.py",              # Tools > Publish Update (the owner's copy only)
     "mediatheque/ui/publish_ui.py",
+    "mediatheque/transfer.py",             # this file: Pack for Another Computer / Editor (the owner's copy only)
+    "mediatheque/ui/owner_tools.py",       # their Tools menu items
 ]
 LEFT_OUT_PACKAGES = {"anthropic", "keyring"}  # Suggest's; nothing else uses them
 

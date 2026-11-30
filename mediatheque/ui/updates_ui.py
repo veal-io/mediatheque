@@ -1,5 +1,5 @@
-"""An editor's copy: "Update available", installing it, Help > Check for Updates and Help > Undo
-Last Update. The work is in mediatheque/updates.py."""
+"""An editor's copy: "Update available", installing it, and Help > Check for Updates. The work is
+in mediatheque/updates.py."""
 from __future__ import annotations
 
 import subprocess

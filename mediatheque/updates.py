@@ -9,11 +9,12 @@ for the latest release (no sign-in needed). Installing:
 1. Download the zip and check its SHA-256 against the digest GitHub reports for the asset
    (or a .sha256 file published beside it). No match, no install.
 2. Unpack it into update-staging/ and check it's a complete Mediatheque.
-3. Move the current version's files into update-backup/ (one version back) and the new
-   ones into place: the whole mediatheque/ package, the launchers, Mediatheque.app's
-   launcher, Info.plist and icon, requirements.txt, edition.json and the docs.
-   .venv and the rest of Mediatheque.app (its copy of Python) stay. If any step fails,
-   everything is put back as it was.
+3. Move the current version's files aside into update-backup/ and the new ones into
+   place: the whole mediatheque/ package, the launchers, Mediatheque.app's launcher,
+   Info.plist and icon, requirements.txt, edition.json and the docs. .venv and the rest of
+   Mediatheque.app (its copy of Python) stay. If any step fails, everything is put back as
+   it was. Once it has all worked, the old files are deleted: there's no going back to an
+   earlier version (no Undo).
 
 Nothing in ~/Library/Application Support/Mediatheque (projects, settings, logs) is touched.
 The owner's own copy (no edition.json, or a git folder) never installs an update.
@@ -299,46 +300,24 @@ def install(zip_path: Path) -> str:
     new = _unpack(zip_path)
     version = installed_version(new)
     previous = installed_version()
-    old_backup = STAGING / "old-backup"
-    shutil.rmtree(old_backup, ignore_errors=True)
-    if BACKUP.exists():
-        os.replace(BACKUP, old_backup)  # kept until the new backup is complete
+    shutil.rmtree(BACKUP, ignore_errors=True)
     BACKUP.mkdir()
     try:
-        _swap(new, BACKUP)
+        _swap(new, BACKUP)  # the old files go aside here, so a failure halfway can put them back
     except UpdateError:
         shutil.rmtree(BACKUP, ignore_errors=True)
-        if old_backup.exists():
-            os.replace(old_backup, BACKUP)
         raise
-    (BACKUP / "version.txt").write_text(previous + "\n", encoding="utf-8")
-    shutil.rmtree(STAGING, ignore_errors=True)
+    clean_up()
     log.info("Updated Mediatheque %s -> %s", previous, version)
     return version
 
 
-def backup_version() -> str:
-    """The version Undo Last Update goes back to, or "" if there's none."""
-    if not (BACKUP / "mediatheque" / "__init__.py").is_file():
-        return ""
-    return installed_version(BACKUP)
-
-
-def undo() -> str:
-    """Put the previous version back. Returns its version."""
-    if not can_update():
-        raise UpdateError("This copy of Mediatheque doesn't update itself.")
-    previous = backup_version()
-    if not previous:
-        raise UpdateError("There's no earlier version to go back to.")
-    replaced = STAGING / "replaced"
-    shutil.rmtree(STAGING, ignore_errors=True)
-    replaced.mkdir(parents=True)
-    _swap(BACKUP, replaced)
-    shutil.rmtree(BACKUP, ignore_errors=True)
-    shutil.rmtree(STAGING, ignore_errors=True)
-    log.info("Undid the last update: back to Mediatheque %s", previous)
-    return previous
+def clean_up() -> None:
+    """Delete what an update leaves behind: the previous version's files, and a download or
+    unpacked package from an update that didn't finish. (Older versions kept the previous
+    version for Undo Last Update; this removes that too.)"""
+    for folder in (BACKUP, STAGING):
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 # -- restarting -------------------------------------------------------------------------------------

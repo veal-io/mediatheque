@@ -177,9 +177,9 @@ The sidebar on the left switches between tools: <!-- script -->Ctrl+1 Script, Ct
 The same code runs as two editions, chosen by one small file, `edition.json`, next to `Mediatheque.command`:
 
 - **Your copy has no `edition.json`.** Everything is on, including the Script tool and Suggest, and it never updates itself.
-- **An editor's copy** (made with **Tools > Pack for Another Editor…**) has `{"script": false, "suggest": false, "updates": "owner/repo"}`. It's the **Downloader**, **Screenshots** and **Credits**, nothing more: no Script tool in the sidebar or menus (Ctrl+1 is the Downloader), no Script Tutorial, no Suggest, no **Tools > Claude API Key…**, **Pack for Another Editor…** or **Publish Update…**. The Screenshots page keeps its own **Import Script…**, which pulls the article links out of a PDF or Word file.
+- **An editor's copy** (made with **Tools > Pack for Another Editor…**) has `{"script": false, "suggest": false, "updates": "owner/repo"}`. It's the **Downloader**, **Screenshots** and **Credits**, nothing more: no Script tool in the sidebar or menus (Ctrl+1 is the Downloader), no Script Tutorial, no Suggest, no **Tools > Claude API Key…**, **Pack for Another Computer…**, **Pack for Another Editor…** or **Publish Update…**, and no **Help > Undo Last Update**. The Screenshots page keeps its own **Import Script…**, which pulls the article links out of a PDF or Word file.
 
-The editors' zip doesn't just hide the Script tool, it leaves its files out: `script/`, `ui/script_page.py`, `ui/suggest_ui.py`, `ui/trim_dialog.py`, `ui/projects_dialog.py`, the tutorial (`ui/tutorial.py`, `tutorial_steps.py`, `assets/tutorial/`) and the publishing code (`publish.py`, `ui/publish_ui.py`). The list is `LEFT_OUT` in `transfer.py`. Its `requirements.txt` drops `anthropic` and `keyring`, which only Suggest uses. A few lines shared with your copy stay in the files that remain (the capture window can still show a passage panel, for instance); with no Script tool, nothing ever reaches them.
+The editors' zip doesn't just hide the Script tool, it leaves its files out: `script/`, `ui/script_page.py`, `ui/suggest_ui.py`, `ui/trim_dialog.py`, `ui/projects_dialog.py`, the tutorial (`ui/tutorial.py`, `tutorial_steps.py`, `assets/tutorial/`) and your own Tools items: packing and publishing (`transfer.py`, `ui/owner_tools.py`, `publish.py`, `ui/publish_ui.py`). The list is `LEFT_OUT` in `transfer.py`. Its `requirements.txt` drops `anthropic` and `keyring`, which only Suggest uses. A few lines shared with your copy stay in the files that remain (the capture window can still show a passage panel, for instance); with no Script tool, nothing ever reaches them.
 
 With `"suggest": false` alone (and no `"script"`), a copy keeps the Script tool without Suggest: leads, skipped suggestions and pointers saved in a project are kept but not shown.
 
@@ -197,7 +197,7 @@ The first time, it also creates the public page (named `mediatheque` unless you 
 
 **What's public, and what isn't:** only the files git tracks. `.gitignore` keeps out `.venv`, transfers, the old `Credit Generator` folder, every `.csv`, LESSONS.md, MAC.md and EDITOR_EDITION.md, and Publish Update refuses to go ahead if anything personal is about to be published. Your projects, settings and logs aren't in this folder at all. Changes are signed with GitHub's private no-reply address, never your email: Publish Update sets that up, re-signs any unpublished change made with another address, and checks every change's address before each push.
 
-**On the editor's side:** Mediatheque checks GitHub once a day when it opens (and right away from **Help > Check for Updates**). It shows "Update available", your notes, and **Update Now** / **Later**. The download is checked against its SHA-256 before anything changes, unpacked to a temporary folder first, then swapped in: the `mediatheque` package, launchers, Mediatheque.app's launcher, `requirements.txt`, `edition.json` and the docs. `.venv` stays, and the editor's projects, settings and logs aren't touched. The previous version goes to `update-backup/` for **Help > Undo Last Update**. If a new version needs a new package, the launcher installs it on the next start (it remembers a fingerprint of `requirements.txt` in `.venv/requirements.sha`). Your own copy never installs updates: it has no `edition.json`, and it's a git folder.
+**On the editor's side:** Mediatheque checks GitHub once a day when it opens (and right away from **Help > Check for Updates**). It shows "Update available", your notes, and **Update Now** / **Later**. The download is checked against its SHA-256 before anything changes, unpacked to a temporary folder first, then swapped in: the `mediatheque` package, launchers, Mediatheque.app's launcher, `requirements.txt`, `edition.json` and the docs. `.venv` stays, and the editor's projects, settings and logs aren't touched. Once it has all worked, the previous version's files are deleted: there's no Undo, so if an update causes trouble, publish a fixed version. If a new version needs a new package, the launcher installs it on the next start (it remembers a fingerprint of `requirements.txt` in `.venv/requirements.sha`). Your own copy never installs updates: it has no `edition.json`, and it's a git folder.
 
 The switches are read in `mediatheque/edition.py`. Improvements you make to the Downloader, Screenshots or Credits reach the editors' copies unchanged, still without the Script tool.
 <!-- /owner -->
@@ -224,7 +224,6 @@ mediatheque/
     instagram.py
   engine.py        download queue: one background worker per platform
   osutil.py        the Windows / Mac differences (opening files, Finder vs Explorer, capture exclusion)
-  transfer.py      Tools > Pack for Another Computer, and importing that on the other computer
   credits.py       Credit Generator: reads the CSV and splits the names into three lists
   screenshots/     Article Screenshots: script link extraction (links.py), file naming
                    (naming.py), the capture window (session.py) and its in-page box and
@@ -234,6 +233,10 @@ mediatheque/
     theme.py       the Windows 98 look: hand-drawn bevels, pixel-art icons
     chrome.py      the classic title bar and min/max/close buttons
 ```
+
+<!-- owner -->
+**Your Tools menu items** are `ui/owner_tools.py`: **Pack for Another Computer** and **Pack for Another Editor** (`transfer.py`) and **Publish Update** (`publish.py`, `ui/publish_ui.py`). They aren't in the editors' copy.
+<!-- /owner -->
 
 <!-- script -->
 **The Script tool** is `script/`: .docx reading and automatic highlights (`docx.py`), saved projects (`project.py`) and link previews (`previews.py`)<!-- suggest -->, plus Claude's source suggestions (`suggest.py`, window in `ui/suggest_ui.py`)<!-- /suggest -->. Its page is `ui/script_page.py`, and the Script Tutorial is `ui/tutorial.py` with its wording in `tutorial_steps.py`.

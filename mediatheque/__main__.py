@@ -58,12 +58,14 @@ def main() -> int:
 
     sys.excepthook = excepthook
 
-    from .transfer import import_transfer
-    try:
-        imported = import_transfer()  # projects brought over with Tools > Pack for Another Computer
-    except OSError:
-        log.exception("Couldn't import the transfer folder")
-        imported = 0
+    from . import edition
+    imported = 0
+    if not edition.EDITOR:  # an editor's copy has no Pack for Another Computer (nor transfer.py)
+        from .transfer import import_transfer
+        try:
+            imported = import_transfer()  # projects brought over with Tools > Pack for Another Computer
+        except OSError:
+            log.exception("Couldn't import the transfer folder")
 
     window = MainWindow(Settings())
     window.show()

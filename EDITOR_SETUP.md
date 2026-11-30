@@ -52,8 +52,7 @@ Mediatheque has three tools, in the sidebar on the left:
 
 Updates arrive by themselves. When a new version is out, Mediatheque says **Update available** when it opens (it checks once a day) and shows what's new. Click **Update Now**, then **Restart Now**. Your settings and downloads aren't touched.
 
-- **Help > Check for Updates** checks right away.
-- **Help > Undo Last Update** goes back to the version you had before, if an update causes trouble.
+**Help > Check for Updates** checks right away.
 
 ## 8. Getting help
 

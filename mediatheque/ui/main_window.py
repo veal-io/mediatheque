@@ -4,7 +4,6 @@ import os
 import subprocess
 import sys
 import threading
-from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence, QPainter
@@ -196,10 +195,15 @@ class MainWindow(QMainWindow):
         self.update_action = action(tools, "&Update Engine…", self._update_engine)
         action(tools, "Open Download &Logs", lambda: open_path(str(log_dir())))
         action(tools, "&Clear Finished Downloads", lambda: self.downloader.clear_finished())
-        action(tools, "&Pack for Another Computer…", self._pack_for_transfer)
-        if not edition.EDITOR:
-            action(tools, "Pack for Another &Editor…", self._pack_for_editor)
-            action(tools, "Publish U&pdate…", self._publish_update)
+        if not edition.EDITOR:  # yours only: an editor's copy doesn't even have their code (ui/owner_tools.py)
+            def owner(name):
+                def run():
+                    from . import owner_tools
+                    getattr(owner_tools, name)(self)
+                return run
+            action(tools, "&Pack for Another Computer…", owner("pack_for_transfer"))
+            action(tools, "Pack for Another &Editor…", owner("pack_for_editor"))
+            action(tools, "Publish U&pdate…", owner("publish_update"))
         tools.addSeparator()
         action(tools, "Sig&n In to Sites…", lambda: (self.show_tool(self._tool_index("screenshots")),
                                                     self.screenshots.sign_in()))
@@ -218,7 +222,6 @@ class MainWindow(QMainWindow):
         if can_update():  # an editor's copy: it updates itself from GitHub
             help_menu.addSeparator()
             action(help_menu, "Check for &Updates", lambda: self.check_for_updates(quiet=False))
-            self.undo_update_action = action(help_menu, "U&ndo Last Update", self._undo_update)
         help_menu.addSeparator()
         action(help_menu, "&About Mediatheque", self._about)
 
@@ -236,11 +239,6 @@ class MainWindow(QMainWindow):
         if self.script is not None:
             from .tutorial import practice_exists
             self.delete_practice_action.setEnabled(practice_exists() and getattr(self, "_tour", None) is None)
-        if hasattr(self, "undo_update_action"):
-            from ..updates import backup_version
-            back = backup_version()
-            self.undo_update_action.setEnabled(bool(back))
-            self.undo_update_action.setText(f"U&ndo Last Update (back to {back})" if back else "U&ndo Last Update")
 
     # -- updates (an editor's copy) -----------------------------------------------------------
 
@@ -254,7 +252,9 @@ class MainWindow(QMainWindow):
 
     def startup_checks(self) -> None:
         """After the window is up: an editor's copy checks for updates (once a day)."""
-        from ..updates import can_update, due_for_check
+        from ..updates import can_update, clean_up, due_for_check
+        if can_update():
+            clean_up()  # what the last update left behind
         if can_update() and due_for_check(self.settings):
             QTimer.singleShot(3000, lambda: self.check_for_updates(quiet=True))
 
@@ -294,31 +294,6 @@ class MainWindow(QMainWindow):
             self.engine_label.setText(f"Mediatheque {dlg.installed} (restart to use)")
             offer_restart(self, f"Updated to version {dlg.installed}.")
 
-    def _undo_update(self) -> None:
-        from .. import __version__
-        from ..updates import UpdateError, backup_version, undo
-        from .updates_ui import offer_restart
-        back = backup_version()
-        if not back or QMessageBox.question(
-                self, "Undo Last Update", f"Go back from version {__version__} to version {back}?\n\nYour projects "
-                "and settings aren't touched.") != QMessageBox.Yes:
-            return
-        if self._busy():
-            QMessageBox.information(self, "Undo Last Update", "Let the downloads and captures finish first.")
-            return
-        try:
-            version = undo()
-        except UpdateError as e:
-            QMessageBox.warning(self, "Undo Last Update", str(e))
-            return
-        offer_restart(self, f"Went back to version {version}.")
-
-    def _publish_update(self) -> None:
-        from .publish_ui import PublishDialog
-        if self.script is not None:
-            self.script.save_all()
-        PublishDialog(self.settings, self).exec()
-
     def _delete_practice(self) -> None:
         from .tutorial import delete_practice
         if QMessageBox.question(self, "Delete Practice Project",
@@ -331,62 +306,6 @@ class MainWindow(QMainWindow):
     def show_status(self, text: str, ms: int = 8000) -> None:
         self.status_msg.setText(text)
         self._status_timer.start(ms)
-
-    def _pack_for_transfer(self) -> None:
-        """Tools > Pack for Another Computer: the app and every script project in one zip (just the
-        app, in a copy without the Script tool)."""
-        from PySide6.QtWidgets import QFileDialog
-        from ..transfer import pack
-        name = "Mediatheque for Mac.zip" if sys.platform == "win32" else "Mediatheque transfer.zip"
-        start = os.path.join(os.path.expanduser("~"), "Desktop", name)
-        path, _ = QFileDialog.getSaveFileName(self, "Pack Mediatheque for another computer", start,
-                                              "Zip files (*.zip)")
-        if not path:
-            return
-        if self.script is not None:
-            self.script.save_all()
-        try:
-            n = pack(Path(path))
-        except OSError as e:
-            QMessageBox.warning(self, "Pack for Another Computer", f"Couldn't write the zip:\n\n{e}")
-            return
-        show_in_explorer(path)
-        if self.script is None:
-            QMessageBox.information(self, "Pack for Another Computer",
-                                    f"Packed Mediatheque into\n{path}\n\nUnzip it into the other computer's home "
-                                    "folder, then double-click Mediatheque.command.")
-            return
-        QMessageBox.information(
-            self, "Pack for Another Computer",
-            f"Packed Mediatheque and {n} script project{'s' if n != 1 else ''} into\n{path}\n\n"
-            "Copy it to the other computer along with each video's project folder (BRoll, Screen Captures, "
-            "Project Files…). MAC.md inside the zip says what to do next.")
-
-    def _pack_for_editor(self) -> None:
-        """Tools > Pack for Another Editor: a clean copy with Suggest off and none of your data."""
-        from PySide6.QtWidgets import QFileDialog
-        from ..transfer import editor_zip_name, pack_editor
-        from ..updates import update_repo
-        start = os.path.join(os.path.expanduser("~"), "Desktop", editor_zip_name())
-        path, _ = QFileDialog.getSaveFileName(self, "Pack Mediatheque for another editor", start, "Zip files (*.zip)")
-        if not path:
-            return
-        repo = update_repo(self.settings)
-        try:
-            names = pack_editor(Path(path), repo)
-        except (OSError, ValueError) as e:
-            QMessageBox.warning(self, "Pack for Another Editor", f"Couldn't make the package:\n\n{e}")
-            return
-        show_in_explorer(path)
-        updates = (f"It updates itself from github.com/{repo} when you publish an update (Tools > Publish Update…)."
-                   if repo else "Updates aren't set up yet, so this copy won't update itself. Tools > Publish "
-                   "Update… sets them up; pack again after that.")
-        QMessageBox.information(
-            self, "Pack for Another Editor",
-            f"Packed {len(names)} files into\n{path}\n\nIt has the Downloader, Screenshots and Credits (no Script "
-            "tool, no Suggest) and none of your projects, "
-            f"settings or patron lists. {updates}\n\nSend the editor the zip and say: unzip it into your home "
-            "folder, then double-click Mediatheque.command. EDITOR_SETUP.md inside has the rest.")
 
     def _api_key(self) -> None:
         from .suggest_ui import ApiKeyDialog
